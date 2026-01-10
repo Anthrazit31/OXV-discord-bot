@@ -13,6 +13,7 @@ module.exports = {
     guildId: process.env.GUILD_ID,
     clientId: process.env.CLIENT_ID,
     webhookSecret: process.env.GITHUB_WEBHOOK_SECRET,
+    logo: './assets/mutluadam.png', // Logo Path
 
     // Sunucu Markalama (Branding)
     branding: branding,

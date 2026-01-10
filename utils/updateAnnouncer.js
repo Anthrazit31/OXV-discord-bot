@@ -55,7 +55,20 @@ async function checkUpdates(client) {
                 embed.setFooter({ text: `${config.branding.footer} | ${latestUpdate.footer}` });
             }
 
-            await channel.send({ embeds: [embed] });
+            const files = [];
+            // Logo Local Asset Logic
+            if (config.logo && config.logo.startsWith('./assets/')) {
+                const logoPath = path.join(__dirname, '../', config.logo);
+                if (fs.existsSync(logoPath)) {
+                    const logoName = path.basename(logoPath);
+                    files.push({ attachment: logoPath, name: logoName });
+                    embed.setThumbnail(`attachment://${logoName}`);
+                }
+            } else {
+                embed.setThumbnail(config.logo || client.user.displayAvatarURL());
+            }
+
+            await channel.send({ embeds: [embed], files: files });
             console.log(`[UPDATE] ${latestUpdate.version} duyurusu yapıldı.`);
 
             // Save new version
