@@ -36,6 +36,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setTitle(config.branding.name)
             .setURL(config.branding.url)
+            .setThumbnail(interaction.client.user.displayAvatarURL())
             .setDescription(`Sunucumuz artık **Bakımda,** sunucuya ${bas} saatinde giriş yapabilirsiniz. (Bakım bitiş saati: ${bit} )\n\n${config.emojis.underDevelopment} \`Sunucu Durumu:\` **Bakımda**\n${config.emojis.idle} \`Sunucu IP Adresi:\` **connect 193.164.7.173**`)
             .setColor("#f6de5c") // sarı
             .setImage('attachment://banner.png')

@@ -24,6 +24,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setTitle(config.branding.name)
             .setURL(config.branding.url)
+            .setThumbnail(interaction.client.user.displayAvatarURL())
             .setColor("#1c541c") // yeşil
             .setImage('attachment://banner.png')
             .setDescription(`Sunucumuz artık **Aktif,** sunucuya giriş sağlıyabilirsiniz\n\n${config.emojis.vip} \`Sunucu Durumu:\` **Aktif**\n${config.emojis.verified} \`Sunucu IP Adresi:\` **connect 193.164.7.173**`)
