@@ -1,5 +1,18 @@
 [
     {
+        "version": "1.5.0",
+        "title": "🎨 Dinamik Markalama & Gelişmiş Update v1.5.0",
+        "description": "Sunucu isimlendirmesi merkezi yapıya geçirildi ve otomatik güncelleme sistemi güçlendirildi.",
+        "date": "2026-01-11",
+        "features": [
+            "🏷️ **Merkezi Markalama:** Artık `config.js` üzerinden tek bir değişiklik ile botun ismini, footer yazılarını ve linklerini tüm sunucuda güncelleyebilirsiniz.",
+            "📦 **Akıllı Paket Yönetimi:** Auto-Update sistemi artık yeni eklenen modülleri algılayıp `npm install` işlemini otomatik yapıyor. Çökme riski ortadan kalktı.",
+            "🧹 **Kod Temizliği:** 10'dan fazla dosyadaki sabit (hardcoded) isimler temizlenerek dinamik yapıya kavuşturuldu.",
+            "🔧 **Config Optimizasyonu:** Ayar dosyası daha düzenli ve yönetilebilir hale getirildi."
+        ],
+        "footer": "Sürdürülebilirlik ve Kolay Yönetim"
+    },
+    {
         "version": "1.4.0",
         "title": "🚀 Otomatik Güncelleme Sistemi v1.4.0",
         "description": "GitHub entegrasyonu ile bot artık güncellemeleri otomatik algılayıp kendini güncelliyor.",
