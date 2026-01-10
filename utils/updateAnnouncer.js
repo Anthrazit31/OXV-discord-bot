@@ -57,15 +57,15 @@ async function checkUpdates(client) {
 
             const files = [];
             // Logo Local Asset Logic
-            if (config.logo && config.logo.startsWith('./assets/')) {
-                const logoPath = path.join(__dirname, '../', config.logo);
+            if (config.updateLogo && config.updateLogo.startsWith('./assets/')) {
+                const logoPath = path.join(__dirname, '../', config.updateLogo);
                 if (fs.existsSync(logoPath)) {
                     const logoName = path.basename(logoPath);
                     files.push({ attachment: logoPath, name: logoName });
                     embed.setThumbnail(`attachment://${logoName}`);
                 }
             } else {
-                embed.setThumbnail(config.logo || client.user.displayAvatarURL());
+                embed.setThumbnail(config.updateLogo || client.user.displayAvatarURL());
             }
 
             await channel.send({ embeds: [embed], files: files });
