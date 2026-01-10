@@ -23,13 +23,10 @@ module.exports = {
             .setColor("#add8e6")
             .setFooter({
                 text: `${(config.branding.footer || 'Miluw V').split(' | ')[0]} | Çekiliş Sistemi`,
-                iconURL: config.logo.startsWith('./') ? `attachment://${config.logo.split('/').pop()}` : config.logo
+                iconURL: interaction.client.user.displayAvatarURL()
             });
 
         const files = [];
-        if (config.logo.startsWith('./')) {
-            files.push({ attachment: config.logo, name: config.logo.split('/').pop() });
-        }
 
         const selectMenu = new ActionRowBuilder()
             .addComponents(

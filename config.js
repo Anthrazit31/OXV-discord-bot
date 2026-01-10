@@ -13,7 +13,8 @@ module.exports = {
     guildId: process.env.GUILD_ID,
     clientId: process.env.CLIENT_ID,
     webhookSecret: process.env.GITHUB_WEBHOOK_SECRET,
-    logo: './assets/mutluadam.png', // Logo Path
+    updateLogo: './assets/mutluadam.png', // Sadece update duyurusu için
+
 
     // Sunucu Markalama (Branding)
     branding: branding,
