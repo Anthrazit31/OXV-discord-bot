@@ -23,8 +23,13 @@ module.exports = {
             .setColor("#add8e6")
             .setFooter({
                 text: `${(config.branding.footer || 'Miluw V').split(' | ')[0]} | Çekiliş Sistemi`,
-                iconURL: config.logo
+                iconURL: config.logo.startsWith('./') ? `attachment://${config.logo.split('/').pop()}` : config.logo
             });
+
+        const files = [];
+        if (config.logo.startsWith('./')) {
+            files.push({ attachment: config.logo, name: config.logo.split('/').pop() });
+        }
 
         const selectMenu = new ActionRowBuilder()
             .addComponents(
@@ -60,7 +65,7 @@ module.exports = {
                     ])
             );
 
-        const response = await interaction.reply({ embeds: [firstEmbed], components: [selectMenu], ephemeral: true, fetchReply: true });
+        const response = await interaction.reply({ embeds: [firstEmbed], components: [selectMenu], files: files, ephemeral: true, fetchReply: true });
 
         // Collection handling
         const filter = i => i.customId === 'çekiliş_menu' && i.user.id === interaction.user.id;
