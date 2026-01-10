@@ -1,4 +1,4 @@
-const express = require('express');
+const express = require('express'); // Auto-update system v1.1
 const bodyParser = require('body-parser');
 const crypto = require('crypto');
 const { exec } = require('child_process');
@@ -34,7 +34,7 @@ module.exports = (client) => {
         const event = req.headers['x-github-event'];
         if (event === 'push') {
             console.log('Received valid push event from GitHub. Cloning updates...');
-            
+
             // Execute git pull
             exec('git pull', (err, stdout, stderr) => {
                 if (err) {
