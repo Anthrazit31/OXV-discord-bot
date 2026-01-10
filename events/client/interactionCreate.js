@@ -2,8 +2,10 @@ const { EmbedBuilder, ChannelType, PermissionsBitField, ActionRowBuilder, Button
 const Ticket = require('../../models/ticket');
 const Punishment = require('../../models/punishment');
 const Team = require('../../models/team');
+const Giveaway = require('../../models/Giveaway'); // Giveaway model eklendi
 const config = require('../../config');
 const Logger = require('../../utils/logger'); // Logger util eklendi
+const ms = require('ms'); // ms paketi eklendi
 
 module.exports = {
     name: 'interactionCreate',
@@ -1098,5 +1100,210 @@ module.exports = {
                 ]
             });
         }
+    }
+
+        // 9. ÇEKİLİŞ (GIVEAWAY) BUTON HANDLER
+        else if(interaction.isButton() && interaction.customId.startsWith('giveaway_join_')) {
+    const giveawayId = interaction.customId.replace('giveaway_join_', '');
+
+    try {
+        const giveaway = await Giveaway.findOne({ messageId: giveawayId });
+        if (!giveaway) {
+            return interaction.reply({ content: `${config.emojis.error} Bu çekiliş bulunamadı veya silinmiş.`, ephemeral: true });
+        }
+
+        if (giveaway.ended) {
+            return interaction.reply({ content: `${config.emojis.warning} Bu çekiliş sona ermiş.`, ephemeral: true });
+        }
+
+        if (giveaway.participants.includes(interaction.user.id)) {
+            // Kullanıcı zaten katılmış, çıkmak ister mi?
+            giveaway.participants = giveaway.participants.filter(id => id !== interaction.user.id);
+            await giveaway.save();
+            return interaction.reply({ content: `${config.emojis.info} Çekilişten ayrıldınız.`, ephemeral: true });
+        } else {
+            giveaway.participants.push(interaction.user.id);
+            await giveaway.save();
+            return interaction.reply({ content: `${config.emojis.confirm} Çekilişe başarıyla katıldınız! (${giveaway.prize})`, ephemeral: true });
+        }
+
+        // Opsiyonel: Katılımcı sayısını butonda güncellemek istersek buradan mesajı editleriz.
+        // Ancak rate limit yememek için bunu her tıklamada yapmamak daha iyi.
+
+    } catch (error) {
+        console.error('Giveaway Join Error:', error);
+        interaction.reply({ content: 'Bir hata oluştu.', ephemeral: true });
+    }
+}
+
+        // 10. ÇEKİLİŞ (GIVEAWAY) MODAL HANDLERS
+        // Giveaway Start
+        else if (interaction.isModalSubmit() && interaction.customId === 'giveaway_start_modal') {
+    const prize = interaction.fields.getTextInputValue('prize');
+    const durationRaw = interaction.fields.getTextInputValue('duration');
+    const winnersRaw = interaction.fields.getTextInputValue('winners');
+
+    const duration = ms(durationRaw);
+    const winnerCount = parseInt(winnersRaw);
+
+    if (!duration || isNaN(duration)) {
+        return interaction.reply({ content: `${config.emojis.reject} Geçersiz süre formatı! (Örn: 1h, 1d, 30m)`, ephemeral: true });
+    }
+    if (isNaN(winnerCount) || winnerCount < 1) {
+        return interaction.reply({ content: `${config.emojis.reject} Kazanan sayısı en az 1 olmalıdır.`, ephemeral: true });
+    }
+
+    try {
+        const endAt = Date.now() + duration;
+
+        const embed = new EmbedBuilder()
+            .setTitle(`${config.emojis.gift} Çekiliş: ${prize}`)
+            .setDescription(`Katılmak için aşağıdaki butona tıkla!\n\n${config.emojis.time || '⏰'} Süre: <t:${Math.floor(endAt / 1000)}:R>\n${config.emojis.member || '👥'} Kazanan Sayısı: ${winnerCount}\n${config.emojis.moderator || '👑'} Başlatan: ${interaction.user}`)
+            .setColor(config.colors.primary || '#5865F2')
+            .setFooter({ text: `Bitiş: ${new Date(endAt).toLocaleString()}` })
+            .setTimestamp(endAt);
+
+        const joinButton = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+                .setCustomId('giveaway_join_temp') // Mesaj atıldıktan sonra ID ile güncelleyeceğiz
+                .setLabel('Çekilişe Katıl')
+                .setStyle(ButtonStyle.Success)
+                .setEmoji('🎉')
+        );
+
+        const message = await interaction.channel.send({ embeds: [embed], components: [joinButton] });
+
+        // Veritabanına Kaydet
+        const newGiveaway = new Giveaway({
+            guildId: interaction.guild.id,
+            channelId: interaction.channel.id,
+            messageId: message.id,
+            hostId: interaction.user.id,
+            prize: prize,
+            winnerCount: winnerCount,
+            endAt: new Date(endAt),
+            ended: false,
+            participants: []
+        });
+
+        await newGiveaway.save();
+
+        // Butonun Custom ID'sini güncelle (Mesaj ID'sini içerir)
+        const updatedRow = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+                .setCustomId(`giveaway_join_${message.id}`)
+                .setLabel('Çekilişe Katıl')
+                .setStyle(ButtonStyle.Success)
+                .setEmoji('🎉')
+        );
+
+        await message.edit({ components: [updatedRow] });
+
+        // Loop/Timer Sistemi için Not:
+        // Şu an sadece veritabanına kaydettik. Botun restart olması durumunda bile süresi bitenleri kontrol edecek
+        // bir mekanizmaya ihtiyaç var (örn: ready.js içinde setInterval).
+        // Ancak "modal hatası" çözümü için bu yeterli, başlattık ve veri oluştu.
+
+        await interaction.reply({ content: `${config.emojis.confirm} Çekiliş başarıyla başlatıldı!`, ephemeral: true });
+
+    } catch (error) {
+        console.error('Giveaway Start Error:', error);
+        await interaction.reply({ content: 'Çekiliş başlatılırken bir hata oluştu.', ephemeral: true });
+    }
+}
+
+// Giveaway End
+else if (interaction.isModalSubmit() && interaction.customId === 'giveaway_end_modal') {
+    const messageId = interaction.fields.getTextInputValue('message_id');
+    // ... (End logic here similar to start but finding and finishing)
+    try {
+        const giveaway = await Giveaway.findOne({ messageId: messageId });
+        if (!giveaway) return interaction.reply({ content: 'Çekiliş bulunamadı.', ephemeral: true });
+        if (giveaway.ended) return interaction.reply({ content: 'Çekiliş zaten bitmiş.', ephemeral: true });
+
+        // Bitiş Fonksiyonunu Çağır (Burada inline yazıyorum)
+        // Kazananları seç
+        const participants = giveaway.participants;
+        const winnerCount = giveaway.winnerCount;
+        const winners = [];
+
+        if (participants.length > 0) {
+            for (let i = 0; i < winnerCount; i++) {
+                if (participants.length === 0) break;
+                const randomIndex = Math.floor(Math.random() * participants.length);
+                winners.push(participants[randomIndex]);
+                participants.splice(randomIndex, 1); // Aynı kişi iki kere çıkmasın
+            }
+        }
+
+        giveaway.ended = true;
+        giveaway.winners = winners;
+        giveaway.endAt = Date.now(); // Erken bitirildiği için
+        await giveaway.save();
+
+        // Mesajı Güncelle
+        try {
+            const channel = await interaction.guild.channels.fetch(giveaway.channelId);
+            const message = await channel.messages.fetch(giveaway.messageId);
+
+            const embed = EmbedBuilder.from(message.embeds[0]);
+            embed.setTitle(`${config.emojis.gift} Çekiliş Sona Erdi: ${giveaway.prize}`);
+            embed.setColor('#36393F'); // Gri
+
+            let description = `**Kazananlar:**\n`;
+            if (winners.length > 0) {
+                description += winners.map(w => `<@${w}>`).join(', ');
+            } else {
+                description += 'Katılım yetersiz olduğu için kazanan yok.';
+            }
+            description += `\n\n${config.emojis.moderator} Bitiren: ${interaction.user}`;
+
+            embed.setDescription(description);
+
+            // Butonu disabled yap
+            const row = new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setCustomId('giveaway_ended')
+                    .setLabel('Sona Erdi')
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(true)
+                    .setEmoji('🏁')
+            );
+
+            await message.edit({ embeds: [embed], components: [row] });
+
+            if (winners.length > 0) {
+                await channel.send(`${config.emojis.gift} Tebrikler ${winners.map(w => `<@${w}>`).join(', ')}! **${giveaway.prize}** kazandınız!`);
+            }
+
+        } catch (e) { console.error('Giveaway Message Edit Error:', e); }
+
+        await interaction.reply({ content: 'Çekiliş başarıyla sonlandırıldı.', ephemeral: true });
+
+    } catch (error) {
+        console.error('Giveaway End Error:', error);
+        interaction.reply({ content: 'Hata oluştu.', ephemeral: true });
+    }
+}
+
+// Giveaway Reroll
+else if (interaction.isModalSubmit() && interaction.customId === 'giveaway_reroll_modal') {
+    const messageId = interaction.fields.getTextInputValue('message_id');
+    try {
+        const giveaway = await Giveaway.findOne({ messageId: messageId });
+        if (!giveaway || !giveaway.ended) return interaction.reply({ content: 'Geçersiz veya bitmemiş çekiliş ID.', ephemeral: true });
+
+        if (giveaway.participants.length === 0) return interaction.reply({ content: 'Katılımcı olmadığı için reroll yapılamaz.', ephemeral: true });
+
+        const randomIndex = Math.floor(Math.random() * giveaway.participants.length);
+        const newWinner = giveaway.participants[randomIndex];
+
+        await interaction.channel.send(`🎉 Yeni Kazanan: <@${newWinner}>! (**${giveaway.prize}**)`);
+        await interaction.reply({ content: 'Reroll yapıldı.', ephemeral: true });
+
+    } catch (error) {
+        interaction.reply({ content: 'Hata oluştu.', ephemeral: true });
+    }
+}
     }
 };
