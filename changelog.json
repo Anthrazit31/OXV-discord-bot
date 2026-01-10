@@ -1,0 +1,42 @@
+[
+    {
+        "version": "1.3.0",
+        "title": "🎨 Global Emoji & Görsel Overhaul v1.3.0",
+        "description": "Botun görsel kimliği tamamen yenilendi ve tüm sistem mesajları özelleştirilmiş emojilerle güncellendi.",
+        "date": "2026-01-10",
+        "features": [
+            "✨ **Full Emoji Entegrasyonu:** Guard loglarından butonlara kadar tüm standart emojiler (🛡️, ✅, ❌ vb.) sunucuya özel tasarımlarla değiştirildi.",
+            "🎫 **Ticket Menü Fix:** Ticket oluşturma menüsünde ID görünme hatası giderildi, artık düzgün kategori isimleri görünüyor.",
+            "🔘 **Buton Düzenlemeleri:** Tüm etkileşim butonları (Onayla, Reddet, Devral) yeni ikon setine kavuştu.",
+            "🛠️ **Bug Fix:** Etkileşim yanıtlarında oluşabilecek potansiyel hatalar giderildi."
+        ],
+        "footer": "Görsel Bütünlük ve Kullanıcı Deneyimi"
+    },
+    {
+        "version": "1.2.0",
+        "title": "🌟 Yetki Bypass ve Görsel İyileştirmeler v1.2.0",
+        "description": "Bot sahipleri ve whitelist üyeleri için yetki bypass sistemi ve geniş kapsamlı görsel düzenlemeler.",
+        "date": "2026-01-10",
+        "features": [
+            "👑 **Yetki Bypass:** Bot sahipleri ve Whitelist 'full' yetkisine sahip kullanıcılar artık tüm moderasyon ve ekip komutlarını rol gereksinimi olmadan kullanabilir.",
+            "🖼️ **Görsel Güncellemeler:** Tüm sistem mesajları, butonlar ve embedler yeni özel emojiler ve görsellerle modernleştirildi.",
+            "🔧 **Sistem İyileştirmeleri:** `/sunucu-bakim` ve `/sunucu-aktif` komutları görsel açıdan zenginleştirildi.",
+            "📋 **Ekip Sistemi:** Ekip yönetim komutları bypass sistemine dahil edildi ve geri bildirim mesajları güncellendi."
+        ],
+        "footer": "Mikro Güncellemeler ve İyileştirmeler"
+    },
+    {
+        "version": "1.1.0",
+        "title": "🎉 Guard ve Sistem Güncellemesi v1.1.0",
+        "description": "Bot altyapısında önemli güvenlik ve özellik güncellemeleri yapıldı.",
+        "date": "2026-01-10",
+        "features": [
+            "🛡️ **Guard Koruması:** Belirli yönetici rollerinin yetkisiz kişilerce verilmesi veya alınması engellendi.",
+            "🚫 **Cezalandırma Sistemi:** Korumalı rollere müdahale eden yetkililere otomatik olarak **Unregistered** rolü verilmesi sağlandı.",
+            "🟢 **Sunucu Aktif Komutu:** `/sunucu-aktif` komutu eklendi. (Sadece yetkililer kullanabilir)",
+            "🟡 **Sunucu Bakım Komutu:** `/sunucu-bakim` komutu eklendi. (Sadece yetkililer kullanabilir)",
+            "🎁 **Çekiliş Sistemi:** `/çekiliş` komutu ile yeni arayüz eklendi."
+        ],
+        "footer": "Güvenlik ve Performans İyileştirmeleri"
+    }
+]

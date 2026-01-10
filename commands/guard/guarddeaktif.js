@@ -1,0 +1,53 @@
+const { SlashCommandBuilder, PermissionsBitField, EmbedBuilder } = require('discord.js');
+const Guard = require('../../models/guard');
+const config = require('../../config');
+
+module.exports = {
+    data: new SlashCommandBuilder()
+        .setName('guarddeaktif')
+        .setDescription('Kanal koruma sistemini deaktif eder.')
+        .setDefaultMemberPermissions(PermissionsBitField.Flags.Administrator),
+    execute: async (interaction, client) => {
+        const guildId = interaction.guild.id;
+
+        try {
+            // Find or create
+            let guardSettings = await Guard.findOne({ guildId: guildId });
+            if (!guardSettings) {
+                guardSettings = new Guard({ guildId: guildId, channelGuard: false });
+            } else {
+                guardSettings.channelGuard = false;
+            }
+            await guardSettings.save();
+
+            const embed = new EmbedBuilder()
+                .setTitle('🛡️ Guard Sistemi')
+                .setDescription('❌ **Kanal Koruma Sistemi Deaktif Edildi!**\n\nArtık kanallar silindiğinde geri oluşturulmayacaktır.')
+                .setColor(config.colors.error)
+                .setTimestamp();
+
+            await interaction.reply({ embeds: [embed] });
+
+            // LOGLAMA
+            if (config.channels.guardLog) {
+                try {
+                    const logChannel = interaction.guild.channels.cache.get(config.channels.guardLog);
+                    if (logChannel) {
+                        const logEmbed = new EmbedBuilder()
+                            .setTitle('🛡️ Guard Sistemi Log')
+                            .setDescription(`${interaction.user} tarafından **Kanal Koruma Sistemi** __DEAKTİF__ edildi.`)
+                            .setColor(config.colors.error)
+                            .setTimestamp();
+                        await logChannel.send({ embeds: [logEmbed] });
+                    }
+                } catch (err) {
+                    console.error('Log gönderilemedi:', err);
+                }
+            }
+
+        } catch (error) {
+            console.error(error);
+            await interaction.reply({ content: 'Bir hata oluştu.', ephemeral: true });
+        }
+    }
+};
