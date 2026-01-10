@@ -37,6 +37,10 @@ const loadHandlers = async () => {
 
 loadHandlers();
 
+
+// Webhook Server Başlatma (Auto-Update)
+require('./utils/webhookServer')(client);
+
 // MongoDB Bağlantısı
 mongoose.set('strictQuery', false);
 mongoose.connect(config.mongoURI || '', {

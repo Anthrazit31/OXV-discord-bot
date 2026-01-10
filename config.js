@@ -5,6 +5,7 @@ module.exports = {
     mongoURI: process.env.MONGO_URI,
     guildId: process.env.GUILD_ID,
     clientId: process.env.CLIENT_ID,
+    webhookSecret: process.env.GITHUB_WEBHOOK_SECRET,
 
     // Bot Renkleri
     colors: {
