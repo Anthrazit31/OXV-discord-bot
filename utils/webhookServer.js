@@ -57,11 +57,15 @@ module.exports = (client) => {
             if (event === 'push') {
                 console.log('Received valid push event from GitHub. Cloning updates...');
 
-                // Execute git pull
-                exec('git pull', (err, stdout, stderr) => {
+                // Execute git pull and npm install
+                // We use 'call' before npm to ensure it works correctly in some windows environments if needed, 
+                // but standard && npm install usually works.
+                console.log('Executing: git pull && npm install');
+
+                exec('git pull && npm install', (err, stdout, stderr) => {
                     if (err) {
-                        console.error('Git Pull Error:', err);
-                        return res.status(500).send('Git pull failed');
+                        console.error('Update Error:', err);
+                        return res.status(500).send('Update failed (Git Pull or NPM Install)');
                     }
 
                     console.log('Git Pull Output:', stdout);
