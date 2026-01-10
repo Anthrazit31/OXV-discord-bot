@@ -91,7 +91,7 @@ module.exports = {
                 { name: '👥 Ekip Sistemi', value: teamSystem, inline: true },
                 { name: '📝 Önemli Loglar', value: logStatus, inline: true }
             )
-            .setFooter({ text: `Miluw V - Sürüm 2.0 | ${interaction.user.tag} tarafından istendi`, iconURL: interaction.user.displayAvatarURL() })
+            .setFooter({ text: `${config.branding.name} - Sürüm 2.0 | ${interaction.user.tag} tarafından istendi`, iconURL: interaction.user.displayAvatarURL() })
             .setTimestamp();
 
         await interaction.editReply({ embeds: [embed] });

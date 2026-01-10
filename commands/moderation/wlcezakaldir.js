@@ -96,7 +96,7 @@ module.exports = {
                     { name: '📝 Sebep', value: `\`\`\`${reason}\`\`\``, inline: false },
                     { name: '🔗 Referans Ceza ID', value: `\`${refId}\``, inline: true }
                 )
-                .setFooter({ text: `Milluw V | Ceza Sistemi | Ref ID: ${refId}` })
+                .setFooter({ text: `${config.branding.name} | Ceza Sistemi | Ref ID: ${refId}` })
                 .setTimestamp();
 
             // Log kanalına gönder

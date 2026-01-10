@@ -52,7 +52,7 @@ async function checkUpdates(client) {
             }
 
             if (latestUpdate.footer) {
-                embed.setFooter({ text: `${config.brandFooter || 'Miluw V'} | ${latestUpdate.footer}` });
+                embed.setFooter({ text: `${config.branding.footer} | ${latestUpdate.footer}` });
             }
 
             await channel.send({ embeds: [embed] });

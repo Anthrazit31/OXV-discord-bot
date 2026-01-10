@@ -233,7 +233,7 @@ module.exports = {
                         { name: `${config.emojis.paper} Form`, value: '```\nISIM:\nYAŞ:\nSTEAM PROFIL:\n```', inline: false }
                     )
                     .setImage('attachment://banner.png')
-                    .setFooter({ text: 'Miluw V - Mülakat Sistemi' });
+                    .setFooter({ text: `${config.branding.name} - Mülakat Sistemi` });
 
                 // Sesli kanalın kendi chatine mesaj at (Voice Text Channel)
                 // Not: Sesli kanalların text chat'i artık var ama her sunucuda aktif olmayabilir veya botun görebilmesi gerekir.

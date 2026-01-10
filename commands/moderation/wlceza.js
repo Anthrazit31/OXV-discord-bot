@@ -116,7 +116,7 @@ module.exports = {
                     { name: '📖 Sebep', value: `\`\`\`${reason}\`\`\``, inline: false },
                     { name: '🆔 Ceza ID', value: `\`#${punishmentId}\``, inline: true }
                 )
-                .setFooter({ text: `Milluw V | Ceza Sistemi | ID: #${punishmentId}` })
+                .setFooter({ text: `${config.branding.name} | Ceza Sistemi | ID: #${punishmentId}` })
                 .setTimestamp();
 
             // Logger ile LOG

@@ -22,12 +22,12 @@ module.exports = {
         const attachment = new AttachmentBuilder(bannerPath, { name: 'banner.png' });
 
         const embed = new EmbedBuilder()
-            .setTitle('Milluw V')
-            .setURL('https://discord.gg/miluwv')
+            .setTitle(config.branding.name)
+            .setURL(config.branding.url)
             .setColor("#1c541c") // yeşil
             .setImage('attachment://banner.png')
             .setDescription(`Sunucumuz artık **Aktif,** sunucuya giriş sağlıyabilirsiniz\n\n${config.emojis.vip} \`Sunucu Durumu:\` **Aktif**\n${config.emojis.verified} \`Sunucu IP Adresi:\` **connect 193.164.7.173**`)
-            .setFooter({ text: 'Miluw V | Sistem anonsu' });
+            .setFooter({ text: `${config.branding.name} | Sistem anonsu` });
 
         await interaction.channel.send({
             content: `||@everyone & @here||`, // herkesi etiketler

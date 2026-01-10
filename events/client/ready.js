@@ -172,11 +172,11 @@ async function setupLogChannels(client) {
             let category = guild.channels.cache.get(categoryId);
 
             if (!category && categoryId === 'LOG_CATEGORY_ID') {
-                category = guild.channels.cache.find(c => c.name === '</ Miluw System Logs />' && c.type === ChannelType.GuildCategory);
+                category = guild.channels.cache.find(c => c.name === config.branding.logCategoryName && c.type === ChannelType.GuildCategory);
                 if (!category) {
                     try {
                         category = await guild.channels.create({
-                            name: '</ Miluw System Logs />',
+                            name: config.branding.logCategoryName,
                             type: ChannelType.GuildCategory,
                             permissionOverwrites: [{ id: guild.id, deny: [PermissionFlagsBits.ViewChannel] }]
                         });
@@ -248,7 +248,7 @@ function startLoops(client) {
                         const embed = new EmbedBuilder()
                             .setColor('#3498db')
                             .setDescription(`${config.emojis.scribbleWarning} ${member} süresi dolduğu için cezası kalktı.`)
-                            .setFooter({ text: 'Miluw V' });
+                            .setFooter({ text: config.branding.name });
                         logChannel.send({ content: `<@${member.id}>`, embeds: [embed] });
                     }
                 }

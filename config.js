@@ -1,11 +1,21 @@
 require('dotenv').config();
 
+const branding = {
+    name: 'Miluw V',
+    footer: 'Miluw V Destek',
+    url: 'https://discord.gg/miluwv',
+    logCategoryName: '< / Miluw System Logs / >'
+};
+
 module.exports = {
     token: process.env.TOKEN,
     mongoURI: process.env.MONGO_URI,
     guildId: process.env.GUILD_ID,
     clientId: process.env.CLIENT_ID,
     webhookSecret: process.env.GITHUB_WEBHOOK_SECRET,
+
+    // Sunucu Markalama (Branding)
+    branding: branding,
 
     // Bot Renkleri
     colors: {
@@ -42,8 +52,8 @@ module.exports = {
         staffRoleId: '1450247001672253490', // ÇOĞU ŞEYİ YAPMANA YARAYAN STAFF ROLÜ (ZORUNLU) )
         guildId: process.env.GUILD_ID,
         titles: {
-            main: 'Miluw V Ticket Sistemi Botu',
-            footer: 'Miluw V Destek'
+            main: `${branding.name} Ticket Sistemi Botu`,
+            footer: branding.footer
         },
         // Kategori İsimleri (Menüde görünen)
         categories: {

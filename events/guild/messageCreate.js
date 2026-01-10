@@ -37,7 +37,7 @@ module.exports = {
                 .setThumbnail(user.displayAvatarURL({ dynamic: true }))
                 // .setImage('attachment://banner.png') // Banner İPTAL EDİLDİ
                 .setColor(config.colors.info)
-                .setFooter({ text: `Miluw V - İsim Onay Sistemi | MsgID:${message.id}`, iconURL: iconUrl }); // MsgID footer'a eklendi
+                .setFooter({ text: `${config.branding.name} - İsim Onay Sistemi | MsgID:${message.id}`, iconURL: iconUrl }); // MsgID footer'a eklendi
 
             // Butonlar
             const row1 = new ActionRowBuilder().addComponents(

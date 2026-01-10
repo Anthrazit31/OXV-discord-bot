@@ -22,7 +22,7 @@ module.exports = {
             .setDescription("Aşağıdaki menüden bir çekiliş işlemi seçiniz!")
             .setColor("#add8e6")
             .setFooter({
-                text: `${(config.brandFooter || 'Miluw V').split(' | ')[0]} | Çekiliş Sistemi`,
+                text: `${(config.branding.footer || 'Miluw V').split(' | ')[0]} | Çekiliş Sistemi`,
                 iconURL: config.logo
             });
 
