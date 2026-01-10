@@ -1,5 +1,19 @@
 [
     {
+        "version": "1.5.1",
+        "title": "🛠️ Hata Düzeltmeleri ve İyileştirmeler v1.5.1",
+        "description": "Çekiliş sistemi backend entegrasyonu, saat hatası düzeltmeleri ve görsel ayarlamalar.",
+        "date": "2026-01-11",
+        "features": [
+            "🎁 **Çekiliş Sistemi Backend:** `/çekiliş` komutu için eksik olan altyapı (başlatma, bitirme, katılma) sıfırdan yazılarak aktif edildi.",
+            "🕒 **Saat Dilimi Düzeltmesi:** Çekiliş sürelerinin yanlış hesaplanmasına neden olan sunucu saati farkı giderildi.",
+            "🖼️ **Logo Ayrıştırması:** Güncelleme mesajları için 'Mutlu Adam' logosu, diğer komutlar için ise botun standart logosu kullanılacak şekilde ayarlar ayrıştırıldı.",
+            "📎 **Yerel Dosya Desteği:** Embed görsellerinde yerel dosya kullanımından kaynaklanan hatalar giderildi.",
+            "🐛 **Duplicate Duyuru Fix:** Botun her açılışta güncelleme mesajı atmasına neden olan hata giderildi."
+        ],
+        "footer": "Stabilite ve Hata Giderimi"
+    },
+    {
         "version": "1.5.0",
         "title": "🎨 Dinamik Markalama & Gelişmiş Update v1.5.0",
         "description": "Sunucu isimlendirmesi merkezi yapıya geçirildi ve otomatik güncelleme sistemi güçlendirildi.",
