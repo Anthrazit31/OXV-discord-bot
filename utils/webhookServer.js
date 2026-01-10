@@ -57,12 +57,11 @@ module.exports = (client) => {
             if (event === 'push') {
                 console.log('Received valid push event from GitHub. Cloning updates...');
 
-                // Execute git pull and npm install
-                // We use 'call' before npm to ensure it works correctly in some windows environments if needed, 
-                // but standard && npm install usually works.
-                console.log('Executing: git pull && npm install');
+                // Execute git fetch and reset hard (safer for deployment) followed by npm install
+                // This avoids merge conflicts and 'identity unknown' errors by forcing the local state to match the remote.
+                console.log('Executing: git fetch --all && git reset --hard origin/main && npm install');
 
-                exec('git pull && npm install', (err, stdout, stderr) => {
+                exec('git fetch --all && git reset --hard origin/main && npm install', (err, stdout, stderr) => {
                     if (err) {
                         console.error('Update Error:', err);
                         return res.status(500).send('Update failed (Git Pull or NPM Install)');
