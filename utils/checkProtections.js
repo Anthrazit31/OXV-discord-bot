@@ -19,12 +19,27 @@ async function checkProtections(message, client) {
     if (!isGlobalChatEnabled) return false;
 
     // Yetki Kontrolleri
+    // Yetki Kontrolleri
     const protections = config.protections;
     const isOwner = config.guard.botOwnerIds.includes(message.author.id);
-    const isStaff = message.member.roles.cache.has(config.ticket.staffRoleId) || isOwner;
+
+    // Guard Whitelist (Basic) Kontrolü
+    const guardWhitelist = config.guard?.whitelist?.basic || [];
+    const isGuardWhitelisted = guardWhitelist.includes(message.author.id);
+
+    // Custom Bypass Role Kontrolü
+    let hasBypassRole = false;
+    const bypassRoles = protections.bypassRole;
+    if (bypassRoles) {
+        const roles = Array.isArray(bypassRoles) ? bypassRoles : [bypassRoles];
+        hasBypassRole = roles.some(roleId => message.member.roles.cache.has(roleId));
+    }
+
+    // Muafiyet Kontrolü (Owner OR Guard Whitelist OR Bypass Role)
+    const isExempt = isOwner || isGuardWhitelisted || hasBypassRole;
 
     // 1. SPAM KORUMASI
-    if (protections && protections.spam && protections.spam.enabled && !isOwner) {
+    if (protections && protections.spam && protections.spam.enabled && !isExempt) {
         const now = Date.now();
         const userData = spamMap.get(message.author.id) || { count: 0, lastMessage: 0 };
 
@@ -44,7 +59,7 @@ async function checkProtections(message, client) {
     }
 
     // 2. LİNK KORUMASI
-    if (protections && protections.links && protections.links.enabled && !isOwner) {
+    if (protections && protections.links && protections.links.enabled && !isExempt) {
         const urlRegex = /(https?:\/\/[^\s]+)|(www\.[^\s]+)/gi;
         if (urlRegex.test(message.content)) {
             if (message.deletable) message.delete().catch(() => { });
@@ -55,7 +70,7 @@ async function checkProtections(message, client) {
     }
 
     // 3. INVITE (DAVET) KORUMASI
-    if (protections && protections.invites && protections.invites.enabled && !isOwner) {
+    if (protections && protections.invites && protections.invites.enabled && !isExempt) {
         const inviteRegex = /(discord\.gg\/|discord\.com\/invite\/|discordapp\.com\/invite\/)[a-zA-Z0-9]+/gi;
         if (inviteRegex.test(message.content)) {
             if (message.deletable) message.delete().catch(() => { });
@@ -66,7 +81,7 @@ async function checkProtections(message, client) {
     }
 
     // 4. KÜFÜR FİLTRESİ
-    if (protections && protections.profanity && protections.profanity.enabled && !isOwner) {
+    if (protections && protections.profanity && protections.profanity.enabled && !isExempt) {
         const forbiddenWords = (client.wordLists && client.wordLists.forbidden) ? client.wordLists.forbidden : (protections.profanity.words || []);
         const exceptions = (client.wordLists && client.wordLists.exceptions) ? client.wordLists.exceptions : (protections.profanity.exceptions || []);
 
@@ -133,7 +148,7 @@ async function checkProtections(message, client) {
     }
 
     // 5. CAPS KORUMASI
-    if (protections && protections.caps && protections.caps.enabled && !isOwner && !isStaff) {
+    if (protections && protections.caps && protections.caps.enabled && !isExempt) {
         const content = message.content.replace(/[^a-zA-ZçğıöşüÇĞİÖŞÜ]/g, '');
         if (content.length >= 5) {
             const upperCaseCount = content.split('').filter(char => char === char.toUpperCase()).length;

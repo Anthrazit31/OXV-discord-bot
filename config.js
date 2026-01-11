@@ -337,6 +337,7 @@ module.exports = {
 
     // Sohbet Korumaları
     protections: {
+        bypassRole: ['1450243058187894796', '1450631128628334728'], // Bu roldekiler tüm korumalardan muaf olur. (String veya Array: ['ID1', 'ID2'])
         profanity: {
             enabled: true,
             // Kelimeler ve istisnalar artık 'wordlists/yasakli.txt' ve 'wordlists/istisna.txt' dosyalarından çekilmektedir.
