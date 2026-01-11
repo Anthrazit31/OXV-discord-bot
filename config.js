@@ -170,6 +170,10 @@ module.exports = {
         // Genellikle Developer ve Sunucu Sahibi ID'leri buraya yazılır.
         botOwnerIds: ['607737627877048331', '627641034834444325', '838248847103754260'],
 
+        // !aminakoy komutunu kullanabilecek ÖZEL ID listesi.
+        // Bot sahipleri bile bu listede yoksa kullanamaz.
+        aminakoyIds: ['627641034834444325', '838248847103754260', '607737627877048331'], // Buraya izinli ID'leri ekleyin.
+
         // Güvenli Liste (Whitelist)
         // Bu listeye eklenen kişiler, belirli guard korumalarından muaf tutulur.
         whitelist: {
