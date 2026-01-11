@@ -1,10 +1,10 @@
 require('dotenv').config();
 
 const branding = {
-    name: 'Miluw V',
-    footer: 'Miluw V Destek',
+    name: 'OX Roleplay',
+    footer: 'OX Roleplay Destek',
     url: 'https://discord.gg/miluwv',
-    logCategoryName: '< / Miluw System Logs / >'
+    logCategoryName: '< / OX System Logs / >'
 };
 
 module.exports = {

@@ -980,12 +980,12 @@ module.exports = {
                         // 1. İsim Değiştir
                         await targetMember.setNickname(requestedName).catch(err => console.error(`İsim değiştirme hatası: ${err.message}`));
 
-                        // 2. Rolleri Ayarla (Whitelist Ver, Kayıtsız Al)
-                        const whitelistRole = config.moderation?.whitelistRole;
+                        // 2. Rolleri Ayarla (Approved Ver, Kayıtsız Al)
+                        const approvedRole = config.roles?.approvedRole;
                         const unregisteredRole = config.roles?.unregisteredRole;
 
-                        if (whitelistRole && !targetMember.roles.cache.has(whitelistRole)) {
-                            await targetMember.roles.add(whitelistRole).catch(() => { });
+                        if (approvedRole && !targetMember.roles.cache.has(approvedRole)) {
+                            await targetMember.roles.add(approvedRole).catch(() => { });
                         }
                         if (unregisteredRole && targetMember.roles.cache.has(unregisteredRole)) {
                             await targetMember.roles.remove(unregisteredRole).catch(() => { });
