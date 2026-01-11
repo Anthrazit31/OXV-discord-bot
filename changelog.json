@@ -1,5 +1,18 @@
 [
     {
+        "version": "1.5.2",
+        "title": "🛡️ İsim Onay ve Koruma Sistemi Güncellemesi v1.5.2",
+        "description": "İsim onay sistemi rol mantığı düzeltildi ve koruma sistemleri için muafiyet ayarları esnetildi.",
+        "date": "2026-01-11",
+        "features": [
+            "✅ **İsim Onay Düzeltmesi:** Onaylanan kullanıcılara yanlışlıkla Whitelist rolü verilmesi hatası düzeltildi, artık doğru şekilde 'Onaylı Üye' rolü veriliyor.",
+            "🔓 **Esnek Koruma Muafiyeti:** Sohbet korumalarından (Link, Spam vb.) muaf olmak için artık `Staff Role` zorunluluğu kaldırıldı.",
+            "⚙️ **Bypass Role Ayarı:** `config.js` dosyasına eklenen `bypassRole` ayarı ile dilediğiniz rolleri korumalardan muaf tutabilirsiniz.",
+            "🛡️ **Guard Entegrasyonu:** Guard Whitelist (Basic) listesindeki kullanıcılar otomatik olarak sohbet korumalarından muaf sayılacak."
+        ],
+        "footer": "Güvenlik ve Esneklik"
+    },
+    {
         "version": "1.5.1",
         "title": "🛠️ Hata Düzeltmeleri ve İyileştirmeler v1.5.1",
         "description": "Çekiliş sistemi backend entegrasyonu, saat hatası düzeltmeleri ve görsel ayarlamalar.",
