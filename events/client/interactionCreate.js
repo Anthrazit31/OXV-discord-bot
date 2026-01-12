@@ -1017,7 +1017,7 @@ module.exports = {
 
                     await addReactionToOriginal(config.emojis.reject);
                     await message.delete();
-                    await interaction.channel.send(`${interaction.user} Tarafından **İsminiz Reddedildi.** ${config.emojis.reject} \`Sebep: ${reason} - Lütfen Tekrar Deneyiniz. ${config.emojis.cooldown}\``);
+                    await interaction.channel.send(`${interaction.user} Tarafından **İsminiz Reddedildi.** ${config.emojis.reject} \`Sebep: ${reason} - Lütfen Tekrar Deneyiniz.\`${config.emojis.cooldown}`);
 
                     // LOG
                     Logger.log(interaction.guild, 'nameChange', {

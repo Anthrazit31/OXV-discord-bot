@@ -178,9 +178,9 @@ module.exports = {
         // Bu listeye eklenen kişiler, belirli guard korumalarından muaf tutulur.
         whitelist: {
             // Temel Whitelist: Basit korumalardan etkilenmeyenler.
-            basic: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240'],
+            basic: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'],
             // Full Whitelist: Neredeyse tüm korumalardan muaf olan, tam yetkili kişiler.
-            full: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240']
+            full: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712']
         },
 
         // Limit Ayarları (Rate Limit)
@@ -196,35 +196,35 @@ module.exports = {
         // Rol silinmesini, oluşturulmasını veya düzenlenmesini engeller.
         antiRole: {
             enabled: true, // Açık/Kapalı
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240'] // Bu ID'ler rol işlemlerini özgürce yapabilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler rol işlemlerini özgürce yapabilir.
         },
 
         // Anti-Bot (Bot Koruma)
         // Sunucuya izinsiz bot eklenmesini engeller.
         antiBot: {
             enabled: true,
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240'] // Bu ID'ler sunucuya bot ekleyebilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler sunucuya bot ekleyebilir.
         },
 
         // Anti-Server (Sunucu Ayarları Koruma)
         // Sunucu isminin, resminin veya URL'sinin değiştirilmesini engeller.
         antiServer: {
             enabled: true,
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240'] // Bu ID'ler sunucu ayarlarını değiştirebilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler sunucu ayarlarını değiştirebilir.
         },
 
         // Anti-Channel (Kanal Koruma)
         // Kanalların silinmesini veya oluşturulmasını engeller.
         antiChannel: {
             enabled: true,
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240'] // Bu ID'ler kanal işlemi yapabilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler kanal işlemi yapabilir.
         },
 
         // Anti-Ban (Sağ Tık Ban Koruma)
         // Sağ tık ile veya komutsuz yapılan ban işlemlerini engeller.
         antiBan: {
             enabled: true,
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240'] // Bu ID'ler ban atabilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler ban atabilir.
         },
 
         // Korunan Roller (Manuel veya Komutla Verilemez)
