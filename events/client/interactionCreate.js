@@ -565,7 +565,7 @@ module.exports = {
             if (action === 'add_user') {
                 const modal = new ModalBuilder()
                     .setCustomId('ticket_add_user_modal')
-                    .setTitle(`${config.emojis.member} Ticketa Üye Ekle`);
+                    .setTitle('Ticketa Üye Ekle');
 
                 const userIdInput = new TextInputBuilder()
                     .setCustomId('target_user_id')
