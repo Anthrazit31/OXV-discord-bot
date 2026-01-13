@@ -749,17 +749,22 @@ module.exports = {
             }
         }
 
-        // 7. EKİP BUTON HANDLERLERİ
         else if (interaction.isButton() && interaction.customId.startsWith('team_')) {
-            await interaction.deferReply(); // Herkesin görebileceği public reply
-
             const parts = interaction.customId.split('_');
             const action = parts[1];
             const teamId = parts[parts.length - 1];
 
+            // Modal açılacaksa defer yapma, diğerlerinde yap
+            const isModalAction = action === 'add' && parts[2] === 'member';
+
+            if (!isModalAction) {
+                await interaction.deferReply();
+            }
+
             const team = await Team.findById(teamId);
             if (!team) {
-                return interaction.editReply({ content: `${config.emojis.reject} Ekip bulunamadı.` });
+                const reply = { content: `${config.emojis.reject} Ekip bulunamadı.`, ephemeral: true };
+                return isModalAction ? interaction.reply(reply) : interaction.editReply(reply);
             }
 
             // Yetki kontrolü (Blacklist dışındaki işlemler için Genel Ekip Yetkilisi kontrolü)
@@ -770,9 +775,29 @@ module.exports = {
                         : [config.team.staffRole];
                     const hasPermission = allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId));
                     if (!hasPermission) {
-                        return interaction.editReply({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.` });
+                        const reply = { content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true };
+                        return isModalAction ? interaction.reply(reply) : interaction.editReply(reply);
                     }
                 }
+            }
+
+            // ÜYE EKLEME (MODAL AÇ)
+            if (isModalAction) {
+                const modal = new ModalBuilder()
+                    .setCustomId(`team_add_member_modal_${teamId}`)
+                    .setTitle(`Ekibe Üye Ekle: ${team.teamName.substring(0, 20)}`);
+
+                const input = new TextInputBuilder()
+                    .setCustomId('member_ids')
+                    .setLabel('Kullanıcı IDleri (Boşluk/Virgül ile)')
+                    .setStyle(TextInputStyle.Paragraph)
+                    .setPlaceholder('123456789012345678 9876543210...')
+                    .setRequired(true);
+
+                const row = new ActionRowBuilder().addComponents(input);
+                modal.addComponents(row);
+                await interaction.showModal(modal);
+                return;
             }
 
             // TOPLU WHITELIST
@@ -916,6 +941,65 @@ module.exports = {
                     } catch { /* İgnore if message is deleted */ }
                 }
             }
+        }
+
+        // 7.5 TEAM ADD MEMBER MODAL SUBMIT
+        else if (interaction.isModalSubmit() && interaction.customId.startsWith('team_add_member_modal_')) {
+            await interaction.deferReply();
+            const teamId = interaction.customId.replace('team_add_member_modal_', '');
+            const rawInput = interaction.fields.getTextInputValue('member_ids');
+
+            const team = await Team.findById(teamId);
+            if (!team) return interaction.editReply({ content: 'Ekip bulunamadı.' });
+
+            // ID'leri ayrıştır
+            const targetIds = rawInput.split(/[,\s]+/).filter(id => /^\d{17,19}$/.test(id));
+            if (targetIds.length === 0) return interaction.editReply({ content: 'Geçerli bir ID bulunamadı.' });
+
+            const result = { success: [], failed: [], alreadyIn: [] };
+            let changesMade = false;
+
+            for (const userId of targetIds) {
+                if (team.members.includes(userId)) {
+                    result.alreadyIn.push(`<@${userId}>`);
+                    continue;
+                }
+
+                try {
+                    const member = await interaction.guild.members.fetch(userId).catch(() => null);
+                    if (member) {
+                        team.members.push(userId);
+                        if (team.roleId) await member.roles.add(team.roleId).catch(() => { });
+                        result.success.push(`<@${userId}>`);
+                        changesMade = true;
+                    } else {
+                        result.failed.push(`ID: ${userId} (Sunucuda yok)`);
+                    }
+                } catch (e) {
+                    result.failed.push(`ID: ${userId} (Hata)`);
+                }
+            }
+
+            if (changesMade) await team.save();
+
+            // Log
+            if (result.success.length > 0) {
+                Logger.log(interaction.guild, 'team', {
+                    color: config.colors.success,
+                    title: 'Ekibe Üye Eklendi (Panel)',
+                    description: `${interaction.user} tarafından **${team.teamName}** ekibine üye eklendi.`,
+                    fields: [
+                        { name: 'Eklenenler', value: result.success.join(', ').substring(0, 1024), inline: false }
+                    ]
+                });
+            }
+
+            let reply = '';
+            if (result.success.length > 0) reply += `${config.emojis.confirm} **Eklenenler:** ${result.success.join(', ')}\n`;
+            if (result.alreadyIn.length > 0) reply += `${config.emojis.info} **Zaten Ekipte:** ${result.alreadyIn.join(', ')}\n`;
+            if (result.failed.length > 0) reply += `${config.emojis.reject} **Başarısız:** ${result.failed.join(', ')}`;
+
+            await interaction.editReply({ content: reply || 'İşlem tamamlandı ancak sonuç yok.' });
         }
 
         // 8. İSİM ONAY SİSTEMİ BUTONLARI

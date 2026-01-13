@@ -184,6 +184,11 @@ module.exports = {
 
                 const buttons = new ActionRowBuilder().addComponents(
                     new ButtonBuilder()
+                        .setCustomId(`team_add_member_${newTeam._id}`)
+                        .setLabel('Üye Ekle')
+                        .setEmoji(config.emojis.member)
+                        .setStyle(ButtonStyle.Primary),
+                    new ButtonBuilder()
                         .setCustomId(`team_whitelist_all_${newTeam._id}`)
                         .setLabel('Toplu Whitelist')
                         .setEmoji(config.emojis.confirm)

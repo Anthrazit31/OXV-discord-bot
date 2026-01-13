@@ -70,6 +70,11 @@ module.exports = {
         // Butonlar
         const buttons = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
+                .setCustomId(`team_add_member_${team._id}`)
+                .setLabel('Üye Ekle')
+                .setEmoji(config.emojis.member)
+                .setStyle(ButtonStyle.Primary),
+            new ButtonBuilder()
                 .setCustomId(`team_whitelist_all_${team._id}`)
                 .setLabel('Toplu Whitelist')
                 .setEmoji(config.emojis.confirm)
