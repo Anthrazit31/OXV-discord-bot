@@ -14,7 +14,8 @@ module.exports = {
                 .setRequired(false)
         ),
     async execute(interaction) {
-        if (!config.guard.botOwnerIds.includes(interaction.user.id)) {
+        const hasMasterRole = config.guard.masterRole && interaction.member.roles.cache.has(config.guard.masterRole);
+        if (!config.guard.botOwnerIds.includes(interaction.user.id) && !hasMasterRole) {
             return interaction.reply({ content: '❌ Bu komutu sadece bot sahipleri kullanabilir.', ephemeral: true });
         }
 

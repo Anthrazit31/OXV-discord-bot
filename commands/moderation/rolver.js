@@ -22,12 +22,13 @@ module.exports = {
         // Config'deki roleStaffRole'e sahip mi VEYA Bot Owner mı?
         const roleStaffRoles = config.moderation.roleStaffRole || [];
         const isBotOwner = config.guard.botOwnerIds.includes(executor.id);
+        const hasMasterRole = config.guard.masterRole && executor.roles.cache.has(config.guard.masterRole);
 
         // Rol dizisi kontrolü
         const allowedRoles = Array.isArray(roleStaffRoles) ? roleStaffRoles : [roleStaffRoles];
         const hasManagerRole = allowedRoles.some(r => executor.roles.cache.has(r));
 
-        if (!isBotOwner && !hasManagerRole) {
+        if (!isBotOwner && !hasManagerRole && !hasMasterRole) {
             return interaction.reply({
                 content: '❌ Bu komutu kullanmak için (Rol Staff) yetkisine sahip değilsiniz.',
                 ephemeral: true
@@ -35,8 +36,8 @@ module.exports = {
         }
 
         // 2. HİYERARŞİ KONTROLÜ (KULLANICI vs ROL)
-        // Eğer Bot Owner değilse, vermeye çalıştığı rol kendininkinden düşük olmalı.
-        if (!isBotOwner) {
+        // Eğer Bot Owner değilse ve Master Role yoksa, vermeye çalıştığı rol kendininkinden düşük olmalı.
+        if (!isBotOwner && !hasMasterRole) {
             if (targetRole.position >= executor.roles.highest.position) {
                 return interaction.reply({
                     content: '❌ Kendi rolünüzden daha yüksek veya eşit bir rolü başkasına veremezsiniz!',
@@ -65,7 +66,7 @@ module.exports = {
 
         // 5. KORUNAN ROL KONTROLÜ
         const protectedRoles = config.guard.protectedRoles || [];
-        const isWhitelisted = config.guard.whitelist.full.includes(executor.id) || config.guard.botOwnerIds.includes(executor.id);
+        const isWhitelisted = config.guard.whitelist.full.includes(executor.id) || config.guard.botOwnerIds.includes(executor.id) || hasMasterRole;
 
         if (protectedRoles.includes(targetRole.id) && !isWhitelisted) {
             return interaction.reply({

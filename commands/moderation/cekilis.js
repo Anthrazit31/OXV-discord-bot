@@ -11,7 +11,8 @@ module.exports = {
         const hasPermission =
             interaction.member.roles.cache.has('1457139821561643206') ||
             config.guard.botOwnerIds.includes(interaction.user.id) ||
-            (config.guard.whitelist && config.guard.whitelist.full.includes(interaction.user.id));
+            (config.guard.whitelist && config.guard.whitelist.full.includes(interaction.user.id)) ||
+            (config.guard.masterRole && interaction.member.roles.cache.has(config.guard.masterRole));
 
         if (!hasPermission) {
             return interaction.reply({ content: 'Bu komutu kullanmak için gerekli yetkiye sahip değilsiniz.', ephemeral: true });

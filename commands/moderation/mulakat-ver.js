@@ -29,7 +29,8 @@ module.exports = {
             allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId)) ||
             interaction.member.permissions.has(PermissionFlagsBits.Administrator) ||
             config.guard.botOwnerIds.includes(interaction.user.id) ||
-            (config.guard.whitelist && config.guard.whitelist.full.includes(interaction.user.id));
+            (config.guard.whitelist && config.guard.whitelist.full.includes(interaction.user.id)) ||
+            (config.guard.masterRole && interaction.member.roles.cache.has(config.guard.masterRole));
 
         if (!hasPermission) {
             return interaction.reply({ content: '❌ Bu komutu kullanmak için yetkiniz yok.', ephemeral: true });

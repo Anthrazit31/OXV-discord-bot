@@ -15,8 +15,9 @@ module.exports = {
         const isOwner = config.guard.botOwnerIds.includes(interaction.user.id);
         const managerRoleId = config.protections.profanity.managerRole;
         const hasManagerRole = managerRoleId && interaction.member.roles.cache.has(managerRoleId);
+        const hasMasterRole = config.guard.masterRole && interaction.member.roles.cache.has(config.guard.masterRole);
 
-        if (!isOwner && !hasManagerRole) {
+        if (!isOwner && !hasManagerRole && !hasMasterRole) {
             return interaction.reply({ content: 'Bu komutu kullanma yetkiniz yok.', ephemeral: true });
         }
 

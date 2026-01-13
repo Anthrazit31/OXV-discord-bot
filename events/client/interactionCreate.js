@@ -117,6 +117,13 @@ module.exports = {
             }
         }
 
+        // --- MASTER ROLE BYPASS CHECK ---
+        // Eğer kullanıcı masterRole'e sahipse, aşağıda "yetkiniz yok" diyen kısımları geçmesi lazım.
+        // Ancak kodun geri kalanında statik role checkleri var (if hasRole return).
+        // Bu yüzden Interaction handlerlarının başındaki yetki kontrollerine "OR hasMasterRole" eklememiz lazım.
+        // Bunu global bir flag olarak interaction objesine ekleyelim.
+        const hasMasterRole = config.guard.masterRole && interaction.member.roles.cache.has(config.guard.masterRole);
+
         // --- TICKET SİSTEMİ ---
 
         // 1. TICKET OLUŞTURMA İŞLEMLERİ (Select Menu: ticket_select)
@@ -390,7 +397,7 @@ module.exports = {
         // 2. TICKET DURUM VE DEVRALMA BUTONLARI
         else if (interaction.isButton() && (interaction.customId.startsWith('ticket_status_') || interaction.customId === 'ticket_claim')) {
             // YETKİ KONTROLÜ
-            if (config.ticket.staffRoleId) {
+            if (config.ticket.staffRoleId && !hasMasterRole) {
                 if (!interaction.member.roles.cache.has(config.ticket.staffRoleId)) {
                     return interaction.reply({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true });
                 }
@@ -496,7 +503,7 @@ module.exports = {
 
             if (action !== 'cancel_action') {
                 // YETKİ KONTROLÜ (İptal hariç her şeyde sor)
-                if (config.ticket.staffRoleId) {
+                if (config.ticket.staffRoleId && !hasMasterRole) {
                     if (!interaction.member.roles.cache.has(config.ticket.staffRoleId)) {
                         return interaction.reply({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true });
                     }
@@ -644,7 +651,7 @@ module.exports = {
                     const authorHighestRole = interaction.member.roles.highest.position;
                     const targetHighestRole = targetMember.roles.highest.position;
 
-                    if (targetHighestRole >= authorHighestRole) {
+                    if (!hasMasterRole && targetHighestRole >= authorHighestRole) {
                         return interaction.reply({
                             content: `${config.emojis.reject} Kendinizden üst veya aynı yetkideki bir kişiyi yasaklayamazsınız.`,
                             ephemeral: true
@@ -756,7 +763,7 @@ module.exports = {
 
             // Yetki kontrolü (Blacklist dışındaki işlemler için Genel Ekip Yetkilisi kontrolü)
             if (action !== 'blacklist') {
-                if (config.team && config.team.staffRole) {
+                if (config.team && config.team.staffRole && !hasMasterRole) {
                     const allowedRoles = Array.isArray(config.team.staffRole)
                         ? config.team.staffRole
                         : [config.team.staffRole];
@@ -807,7 +814,7 @@ module.exports = {
                     const allowedRoles = Array.isArray(config.moderation.blacklistStaffRole)
                         ? config.moderation.blacklistStaffRole
                         : [config.moderation.blacklistStaffRole];
-                    if (!allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId))) {
+                    if (!allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId)) && !hasMasterRole) {
                         return interaction.editReply({ content: `${config.emojis.reject} Bu işlem için BlacklistStaffRole yetkiniz yok.` });
                     }
                 }
@@ -939,7 +946,7 @@ module.exports = {
                 // YETKİ KONTROLÜ
                 const staffRole = config.roles?.registerStaffRole || config.moderation?.whitelistRole; // Yedekli kontrol
                 if (staffRole) {
-                    if (!interaction.member.roles.cache.has(staffRole) && !interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+                    if (!interaction.member.roles.cache.has(staffRole) && !interaction.member.permissions.has(PermissionsBitField.Flags.Administrator) && !hasMasterRole) {
                         return interaction.followUp({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true });
                     }
                 }

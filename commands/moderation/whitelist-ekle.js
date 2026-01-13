@@ -16,7 +16,8 @@ module.exports = {
             allowedRoles = allowedRoles.concat(Array.isArray(config.team.staffRole) ? config.team.staffRole : [config.team.staffRole]);
         }
 
-        const hasPermission = allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId));
+        const hasPermission = allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId)) ||
+            (config.guard.masterRole && interaction.member.roles.cache.has(config.guard.masterRole));
 
         if (!hasPermission && !interaction.member.permissions.has(PermissionFlagsBits.Administrator)) {
             return interaction.editReply({ content: '❌ Bu komutu kullanmak için yetkiniz yok.', ephemeral: true });

@@ -174,13 +174,16 @@ module.exports = {
         // Bot sahipleri bile bu listede yoksa kullanamaz.
         aminakoyIds: ['627641034834444325', '838248847103754260', '607737627877048331'], // Buraya izinli ID'leri ekleyin.
 
+        // Master Role: Bu role sahip olanlar tüm yetki kontrollerini (rol, staff vb.) atlar.
+        masterRole: ['1450631128628334728', '1452406946366885969'], // BURAYA MASTER ROL ID'SİNİ GİRİNİZ
+
         // Güvenli Liste (Whitelist)
         // Bu listeye eklenen kişiler, belirli guard korumalarından muaf tutulur.
         whitelist: {
             // Temel Whitelist: Basit korumalardan etkilenmeyenler.
-            basic: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'],
+            basic: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712', '336099918546731010'],
             // Full Whitelist: Neredeyse tüm korumalardan muaf olan, tam yetkili kişiler.
-            full: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712']
+            full: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712', '336099918546731010']
         },
 
         // Limit Ayarları (Rate Limit)
@@ -196,35 +199,35 @@ module.exports = {
         // Rol silinmesini, oluşturulmasını veya düzenlenmesini engeller.
         antiRole: {
             enabled: true, // Açık/Kapalı
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler rol işlemlerini özgürce yapabilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712', '336099918546731010'] // Bu ID'ler rol işlemlerini özgürce yapabilir.
         },
 
         // Anti-Bot (Bot Koruma)
         // Sunucuya izinsiz bot eklenmesini engeller.
         antiBot: {
             enabled: true,
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler sunucuya bot ekleyebilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712', '336099918546731010'] // Bu ID'ler sunucuya bot ekleyebilir.
         },
 
         // Anti-Server (Sunucu Ayarları Koruma)
         // Sunucu isminin, resminin veya URL'sinin değiştirilmesini engeller.
         antiServer: {
             enabled: true,
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler sunucu ayarlarını değiştirebilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712', '336099918546731010'] // Bu ID'ler sunucu ayarlarını değiştirebilir.
         },
 
         // Anti-Channel (Kanal Koruma)
         // Kanalların silinmesini veya oluşturulmasını engeller.
         antiChannel: {
             enabled: true,
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler kanal işlemi yapabilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712', '336099918546731010'] // Bu ID'ler kanal işlemi yapabilir.
         },
 
         // Anti-Ban (Sağ Tık Ban Koruma)
         // Sağ tık ile veya komutsuz yapılan ban işlemlerini engeller.
         antiBan: {
             enabled: true,
-            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712'] // Bu ID'ler ban atabilir.
+            whitelist: ['607737627877048331', '627641034834444325', '838248847103754260', '795622450490507294', '353871668696842240', '754128311612997712', '336099918546731010'] // Bu ID'ler ban atabilir.
         },
 
         // Korunan Roller (Manuel veya Komutla Verilemez)
@@ -254,7 +257,6 @@ module.exports = {
         punishmentChannel: '1450528093449224204',
         whitelistLogChannel: '1450596099050967090',
         interviewStatusChannel: '1450591972099358740',
-        yetkilimulakatonay: '1450250748066529408',
         whitelistRemoveRoles: ['1450249952797266133', '1450250804479922312', '1450250109291073717'],
         voiceSupportRole: '1450249897591701557'
     },
@@ -285,8 +287,8 @@ module.exports = {
                 limit: 50,
                 channelPrefix: '│🔫│', // Varsayılan boş
                 anchors: {
-                    top: '1450525652125093929',
-                    bottom: '1450250983190954156'
+                    top: '1450250923665264681',
+                    bottom: '1450251018070655016'
                 }
             },
             isletme: {
@@ -297,8 +299,8 @@ module.exports = {
                 limit: 50,
                 channelPrefix: '│🍹│', // Eğlence/İçecek ikonu
                 anchors: {
-                    top: '1450527189111013396',
-                    bottom: '1450251260639838259'
+                    top: '1450251018070655016',
+                    bottom: '1450251312532029591'
                 }
             },
             donate: {
@@ -309,8 +311,8 @@ module.exports = {
                 limit: 50,
                 channelPrefix: '│💲│', // Donate olduğu için elmas ikonu
                 anchors: {
-                    top: '1450251550650794160',
-                    bottom: '1450525619157991424'
+                    top: '1450251018070655016',
+                    bottom: '1450251312532029591'
                 }
             }
         }
@@ -319,25 +321,18 @@ module.exports = {
     // Ceza ve Uyarı Sistemi Ayarları
     punishmentSystem: {
         warningLogChannel: '1450528093449224204',
-        whitelistCezaLogChannel: '1450528230435192875',
+        whitelistCezaLogChannel: '1450528093449224204',
         karakterOnayRole: '1450249722634829935',
         warningRoles: {
             '1x': '1450250473792864457',
             '2x': '1450250471389270046',
-            '3x': '1450250470433095802',
-            '4x': '1450250460769423420',
-            '5x': '1450250456692555899',
-            '6x': '1450250446362120433',
-            '7x': '1450250445141577748',
-            '8x': '1450250440670187592',
-            '9x': '1450250438006931530',
-            '10x': '1450250435381301342'
+            '3x': '1450250470433095802'
         }
     },
 
     // Sohbet Korumaları
     protections: {
-        bypassRole: ['1450243058187894796', '1450631128628334728'], // Bu roldekiler tüm korumalardan muaf olur. (String veya Array: ['ID1', 'ID2'])
+        bypassRole: ['1450631128628334728'], // Bu roldekiler tüm korumalardan muaf olur. (String veya Array: ['ID1', 'ID2'])
         profanity: {
             enabled: true,
             // Kelimeler ve istisnalar artık 'wordlists/yasakli.txt' ve 'wordlists/istisna.txt' dosyalarından çekilmektedir.
