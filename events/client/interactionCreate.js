@@ -324,11 +324,17 @@ module.exports = {
 
                 const iconUrl = guild.iconURL({ dynamic: true }) || client.user.displayAvatarURL();
 
+                // Mesaj İçeriği Belirleme (Donate vs Normal)
+                const isDonate = selectedValue.startsWith('donate_');
+                const descriptionText = isDonate
+                    ? (config.ticket.descriptions?.donate || 'Donate talebiniz alınmıştır.')
+                    : (config.ticket.descriptions?.default || 'Ticketınız başarıyla açılmıştır, yetkili ekibimiz en kısa sürede sizinle ilgilenecektir. Bu süre zarfında sabırla bekleyiniz.');
+
                 const mainEmbed = new EmbedBuilder()
                     .setColor(config.colors.info)
                     .setTitle(`${config.ticket.titles.main} #${ticketID}`)
                     .setThumbnail(iconUrl)
-                    .setDescription(`**${config.ticket.titles.main}**\n\n${user}, Ticketınız başarıyla açılmıştır, yetkili ekibimiz en kısa sürede sizinle ilgilenecektir. Bu süre zarfında sabırla bekleyiniz.`)
+                    .setDescription(`**${config.ticket.titles.main}**\n\n${user}, ${descriptionText}`)
                     .addFields(
                         { name: `${config.emojis.ticket} Ticket No`, value: `\`#${ticketID}\``, inline: true },
                         { name: `${config.emojis.member} Ticket Sahibi`, value: `${user}`, inline: true },

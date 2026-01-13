@@ -54,15 +54,19 @@ module.exports = {
         staffRoleId: '1450247001672253490', // ÇOĞU ŞEYİ YAPMANA YARAYAN STAFF ROLÜ (ZORUNLU) )
         guildId: process.env.GUILD_ID,
         titles: {
-            main: `${branding.name} Ticket Sistemi Botu`,
+            main: `${branding.name} Ticket Sistemi`,
             footer: branding.footer
+        },
+        descriptions: {
+            default: 'Ticketınız başarıyla açılmıştır, yetkili ekibimiz en kısa sürede sizinle ilgilenecektir. Bu süre zarfında sabırla bekleyiniz.',
+            donate: 'Donate talebiniz oluşturulmuştur. Lütfen satın almak istediğiniz ürünü iletiniz, sorunuz var ise bu alana gönderiniz. Yetkili ekibimiz en kısa sürede dönüş yapacaktır.'
         },
         // Kategori İsimleri (Menüde görünen)
         categories: {
             ic: 'IC Destek',
             ooc: 'OOC Destek',
             tech: 'Teknik Destek',
-            donate_buy: 'Donate Satın Alım',
+            donate_buy: '1460769794671509615',
             donate_question: 'Donate Soru-Cevap'
         },
         // Kategori ID'leri (Kanalların açılacağı yerler)
@@ -70,8 +74,8 @@ module.exports = {
             ic: '1452128485844713554',
             ooc: '1452128724001624148',
             tech: '1452128794855866400',
-            donate_buy: '1452109043664552157',
-            donate_question: '1452114719291871335'
+            donate_buy: '1450543617532756190',
+            donate_question: '1450543617532756190'
         }
     },
 
