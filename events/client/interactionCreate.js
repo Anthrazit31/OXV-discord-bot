@@ -122,7 +122,8 @@ module.exports = {
         // Ancak kodun geri kalanında statik role checkleri var (if hasRole return).
         // Bu yüzden Interaction handlerlarının başındaki yetki kontrollerine "OR hasMasterRole" eklememiz lazım.
         // Bunu global bir flag olarak interaction objesine ekleyelim.
-        const hasMasterRole = config.guard.masterRole && interaction.member.roles.cache.has(config.guard.masterRole);
+        const masterRoles = config.guard.masterRole;
+        const hasMasterRole = masterRoles && (Array.isArray(masterRoles) ? masterRoles.some(id => interaction.member.roles.cache.has(id)) : interaction.member.roles.cache.has(masterRoles));
 
         // --- TICKET SİSTEMİ ---
 

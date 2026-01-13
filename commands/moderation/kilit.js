@@ -25,7 +25,7 @@ module.exports = {
             config.guard.botOwnerIds.includes(interaction.user.id) ||
             (config.guard.whitelist && config.guard.whitelist.full.includes(interaction.user.id)) ||
             allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId)) ||
-            (config.guard.masterRole && interaction.member.roles.cache.has(config.guard.masterRole));
+            (config.guard.masterRole && (Array.isArray(config.guard.masterRole) ? config.guard.masterRole.some(id => interaction.member.roles.cache.has(id)) : interaction.member.roles.cache.has(config.guard.masterRole)));
 
         if (!isAuthorized) {
             return interaction.reply({

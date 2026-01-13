@@ -21,7 +21,8 @@ module.exports = {
         // 1. YETKİ KONTROLÜ
         const roleStaffRoles = config.moderation.roleStaffRole || [];
         const isBotOwner = config.guard.botOwnerIds.includes(executor.id);
-        const hasMasterRole = config.guard.masterRole && executor.roles.cache.has(config.guard.masterRole);
+        const masterRoles = config.guard.masterRole;
+        const hasMasterRole = masterRoles && (Array.isArray(masterRoles) ? masterRoles.some(id => executor.roles.cache.has(id)) : executor.roles.cache.has(masterRoles));
 
         // Rol dizisi kontrolü
         const allowedRoles = Array.isArray(roleStaffRoles) ? roleStaffRoles : [roleStaffRoles];
