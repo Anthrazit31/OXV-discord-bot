@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, ChannelType, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const Team = require('../../models/team');
 const config = require('../../config');
 const Logger = require('../../utils/logger');
@@ -165,6 +165,50 @@ module.exports = {
                 type: teamTypeKey
             });
             await newTeam.save();
+
+            // KONTROL PANELİNİ KANALA GÖNDER
+            try {
+                const memberList = 'Ekipte henüz üye yok.';
+
+                const controlEmbed = new EmbedBuilder()
+                    .setColor(typeConfig.color)
+                    .setTitle(`${config.emojis.paper} ${teamName.toUpperCase()} Ekibi`)
+                    .setDescription(memberList)
+                    .addFields(
+                        { name: `${config.emojis.member} Toplam Üye`, value: '0', inline: true },
+                        { name: `${config.emojis.link} Kanal`, value: `${channel}`, inline: true },
+                        { name: `${config.emojis.shield} Oluşturan`, value: `${interaction.user}`, inline: true }
+                    )
+                    .setFooter({ text: 'Otomatik Oluşturulan Kontrol Paneli' })
+                    .setTimestamp();
+
+                const buttons = new ActionRowBuilder().addComponents(
+                    new ButtonBuilder()
+                        .setCustomId(`team_whitelist_all_${newTeam._id}`)
+                        .setLabel('Toplu Whitelist')
+                        .setEmoji(config.emojis.confirm)
+                        .setStyle(ButtonStyle.Success),
+                    new ButtonBuilder()
+                        .setCustomId(`team_blacklist_all_${newTeam._id}`)
+                        .setLabel('Toplu Blacklist')
+                        .setEmoji(config.emojis.fire)
+                        .setStyle(ButtonStyle.Danger),
+                    new ButtonBuilder()
+                        .setCustomId(`team_remove_perm_${newTeam._id}`)
+                        .setLabel('Perm Çek')
+                        .setEmoji(config.emojis.warning2)
+                        .setStyle(ButtonStyle.Secondary),
+                    new ButtonBuilder()
+                        .setCustomId(`team_delete_${newTeam._id}`)
+                        .setLabel('Ekibi Sil')
+                        .setEmoji(config.emojis.trash)
+                        .setStyle(ButtonStyle.Danger)
+                );
+
+                await channel.send({ content: `${interaction.user}`, embeds: [controlEmbed], components: [buttons] });
+            } catch (err) {
+                console.error('Ekip paneli gönderilemedi:', err);
+            }
 
             await interaction.editReply({
                 content: `${config.emojis.confirm} **${teamName}** (${typeConfig.label}) başarıyla oluşturuldu!\n${config.emojis.category} Kategori: ${category ? category.name : (parentId ? 'Mevcut Kategori' : 'Bulunamadı')}\n${config.emojis.link} Kanal: ${channel}\n${config.emojis.role} Rol: ${teamRole}\n${config.emojis.paint} Renk: ${typeConfig.color}`
