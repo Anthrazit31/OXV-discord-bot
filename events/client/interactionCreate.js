@@ -260,1162 +260,1153 @@ module.exports = {
 
             await interaction.deferReply({ ephemeral: true });
 
-
-
-            try {
-                // ID'leri Logla
-                console.log('Ticket Oluşturma Debug:');
-                console.log('User ID:', user.id);
-                console.log('Guild ID (@everyone):', guild.id);
-                console.log('Staff Role ID (Config):', staffRoleID);
-
-                // Permission Overwrites Hazırlama (Güvenli Yöntem)
-                const permissionOverwrites = [
-                    {
-                        id: guild.id,
-                        deny: [PermissionsBitField.Flags.ViewChannel]
-                    },
-                    {
-                        id: user.id,
-                        allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.ReadMessageHistory]
-                    }
-                ];
-
-                // Staff Rolünü Doğrula ve Ekle
-                if (staffRoleID && typeof staffRoleID === 'string') {
-                    const cleanRoleID = staffRoleID.trim();
-                    const role = guild.roles.cache.get(cleanRoleID);
-
-                    if (role) {
-                        permissionOverwrites.push({
-                            id: cleanRoleID,
-                            allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.ReadMessageHistory]
-                        });
-                        console.log('Staff Rolü eklendi:', cleanRoleID);
-                    } else {
-                        console.warn(`[UYARI] Config'deki yetkili rolü (${cleanRoleID}) sunucuda bulunamadı! İzinlere eklenmiyor.`);
-                    }
+            // Permission Overwrites Hazırlama (Güvenli Yöntem)
+            const permissionOverwrites = [
+                {
+                    id: guild.id,
+                    deny: [PermissionsBitField.Flags.ViewChannel]
+                },
+                {
+                    id: user.id,
+                    allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.ReadMessageHistory]
                 }
+            ];
 
-                // Kanal Oluşturma
-                const channel = await guild.channels.create({
-                    name: channelName,
-                    type: ChannelType.GuildText,
-                    parent: targetCategoryId,
-                    topic: `Ticket Sahibi: ${user.id} | Kategori: ${ticketTypeName}`,
-                    permissionOverwrites: permissionOverwrites
-                });
+            // Staff Rolünü Doğrula ve Ekle
+            if (staffRoleID && typeof staffRoleID === 'string') {
+                const cleanRoleID = staffRoleID.trim();
+                const role = guild.roles.cache.get(cleanRoleID);
 
-                // DB Kayıt (Sıralı ID için count kullanıyoruz)
-                const totalTickets = await Ticket.countDocuments({ guildId: guild.id });
-                const ticketID = (totalTickets + 1).toString();
+                if (role) {
+                    permissionOverwrites.push({
+                        id: cleanRoleID,
+                        allow: [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, PermissionsBitField.Flags.ReadMessageHistory]
+                    });
+                    console.log('Staff Rolü eklendi:', cleanRoleID);
+                } else {
+                    console.warn(`[UYARI] Config'deki yetkili rolü (${cleanRoleID}) sunucuda bulunamadı! İzinlere eklenmiyor.`);
+                }
+            }
 
-                const newTicket = new Ticket({
-                    guildId: guild.id,
-                    userId: user.id,
-                    channelId: channel.id,
-                    ticketId: ticketID,
-                    type: selectedValue
-                });
-                await newTicket.save();
+            // Kanal Oluşturma
+            const channel = await guild.channels.create({
+                name: channelName,
+                type: ChannelType.GuildText,
+                parent: targetCategoryId,
+                topic: `Ticket Sahibi: ${user.id} | Kategori: ${ticketTypeName}`,
+                permissionOverwrites: permissionOverwrites
+            });
 
-                // --- TICKET ARAYÜZÜ (Kanal İçi) ---
-                // Kullanıcının istediği "Zengin Tasarım" burası
+            // DB Kayıt (Sıralı ID için count kullanıyoruz)
+            const totalTickets = await Ticket.countDocuments({ guildId: guild.id });
+            const ticketID = (totalTickets + 1).toString();
 
-                const iconUrl = guild.iconURL({ dynamic: true }) || client.user.displayAvatarURL();
+            const newTicket = new Ticket({
+                guildId: guild.id,
+                userId: user.id,
+                channelId: channel.id,
+                ticketId: ticketID,
+                type: selectedValue
+            });
+            await newTicket.save();
 
-                // Mesaj İçeriği Belirleme (Donate vs Normal)
-                const isDonate = selectedValue.startsWith('donate_');
-                const descriptionText = isDonate
-                    ? (config.ticket.descriptions?.donate || 'Donate talebiniz alınmıştır.')
-                    : (config.ticket.descriptions?.default || 'Ticketınız başarıyla açılmıştır, yetkili ekibimiz en kısa sürede sizinle ilgilenecektir. Bu süre zarfında sabırla bekleyiniz.');
+            // --- TICKET ARAYÜZÜ (Kanal İçi) ---
+            // Kullanıcının istediği "Zengin Tasarım" burası
 
-                const mainEmbed = new EmbedBuilder()
-                    .setColor(config.colors.info)
-                    .setTitle(`${config.ticket.titles.main} #${ticketID}`)
-                    .setThumbnail(iconUrl)
-                    .setDescription(`**${config.ticket.titles.main}**\n\n${user}, ${descriptionText}`)
-                    .addFields(
-                        { name: `${config.emojis.ticket} Ticket No`, value: `\`#${ticketID}\``, inline: true },
-                        { name: `${config.emojis.member} Ticket Sahibi`, value: `${user}`, inline: true },
-                        { name: `${config.emojis.cooldown} Açılış Tarihi`, value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
-                        { name: `${config.emojis.home} Kategori`, value: ticketTypeName, inline: true },
-                        { name: `${config.emojis.info} Durum`, value: '🟡 Beklemede', inline: true },
-                        { name: `${config.emojis.shield} Yetkili`, value: 'Henüz atanmadı', inline: true }
-                    )
-                    .setFooter({ text: `${config.ticket.titles.footer} | Ticket ID: ${ticketID}`, iconURL: client.user.displayAvatarURL() });
+            const iconUrl = guild.iconURL({ dynamic: true }) || client.user.displayAvatarURL();
 
-                // Kontrol Butonları (Durum)
-                const statusRow = new ActionRowBuilder().addComponents(
-                    // Butonlar güncelleniyor: Devralındı (Disabled) + İşlem Butonları (Beklemeye Al / Çözüldü)
-                    new ButtonBuilder().setCustomId('ticket_claim').setLabel('Devral').setStyle(ButtonStyle.Success).setEmoji(config.emojis.moderator),
-                    new ButtonBuilder().setCustomId('ticket_status_hold').setLabel('Beklemede').setStyle(ButtonStyle.Secondary).setEmoji(config.emojis.idle),
-                    new ButtonBuilder().setCustomId('ticket_status_examining').setLabel('İnceleniyor').setStyle(ButtonStyle.Primary).setEmoji(config.emojis.examining),
-                    // new ButtonBuilder().setCustomId('ticket_status_close').setLabel('Kapat').setStyle(ButtonStyle.Danger).setEmoji('🔒'), // Kapat butonu zaten var
-                    new ButtonBuilder().setCustomId('ticket_status_solved').setLabel('Çözüldü').setStyle(ButtonStyle.Success).setEmoji(config.emojis.confirm)
+            // Mesaj İçeriği Belirleme (Donate vs Normal)
+            const isDonate = selectedValue.startsWith('donate_');
+            const descriptionText = isDonate
+                ? (config.ticket.descriptions?.donate || 'Donate talebiniz alınmıştır.')
+                : (config.ticket.descriptions?.default || 'Ticketınız başarıyla açılmıştır, yetkili ekibimiz en kısa sürede sizinle ilgilenecektir. Bu süre zarfında sabırla bekleyiniz.');
+
+            const mainEmbed = new EmbedBuilder()
+                .setColor(config.colors.info)
+                .setTitle(`${config.ticket.titles.main} #${ticketID}`)
+                .setThumbnail(iconUrl)
+                .setDescription(`**${config.ticket.titles.main}**\n\n${user}, ${descriptionText}`)
+                .addFields(
+                    { name: `${config.emojis.ticket} Ticket No`, value: `\`#${ticketID}\``, inline: true },
+                    { name: `${config.emojis.member} Ticket Sahibi`, value: `${user}`, inline: true },
+                    { name: `${config.emojis.cooldown} Açılış Tarihi`, value: `<t:${Math.floor(Date.now() / 1000)}:R>`, inline: true },
+                    { name: `${config.emojis.home} Kategori`, value: ticketTypeName, inline: true },
+                    { name: `${config.emojis.info} Durum`, value: '🟡 Beklemede', inline: true },
+                    { name: `${config.emojis.shield} Yetkili`, value: 'Henüz atanmadı', inline: true }
+                )
+                .setFooter({ text: `${config.ticket.titles.footer} | Ticket ID: ${ticketID}`, iconURL: client.user.displayAvatarURL() });
+
+            // Kontrol Butonları (Durum)
+            const statusRow = new ActionRowBuilder().addComponents(
+                // Butonlar güncelleniyor: Devralındı (Disabled) + İşlem Butonları (Beklemeye Al / Çözüldü)
+                new ButtonBuilder().setCustomId('ticket_claim').setLabel('Devral').setStyle(ButtonStyle.Success).setEmoji(config.emojis.moderator),
+                new ButtonBuilder().setCustomId('ticket_status_hold').setLabel('Beklemede').setStyle(ButtonStyle.Secondary).setEmoji(config.emojis.idle),
+                new ButtonBuilder().setCustomId('ticket_status_examining').setLabel('İnceleniyor').setStyle(ButtonStyle.Primary).setEmoji(config.emojis.examining),
+                // new ButtonBuilder().setCustomId('ticket_status_close').setLabel('Kapat').setStyle(ButtonStyle.Danger).setEmoji('🔒'), // Kapat butonu zaten var
+                new ButtonBuilder().setCustomId('ticket_status_solved').setLabel('Çözüldü').setStyle(ButtonStyle.Success).setEmoji(config.emojis.confirm)
+            );
+
+            // İşlem Menüsü (Kontrol Paneli)
+            const actionMenu = new StringSelectMenuBuilder()
+                .setCustomId('ticket_control_menu')
+                .setPlaceholder('Ticket İşlemleri')
+                .addOptions(
+                    // { label: 'Ticketı Devral', value: 'claim', emoji: '🙋‍♂️', description: 'Bu ticketın sorumluluğunu al.' }, // Butona taşındı
+                    { label: 'Üye Ekle', value: 'add_user', emoji: config.emojis.member, description: 'Ticketa başka birini ekle.' },
+                    { label: 'Ticketı Sonlandır', value: 'close', emoji: config.emojis.deleteTicket, description: 'Ticketı kapat ve sil.' },
+                    { label: 'İşlem İptal', value: 'cancel_action', emoji: config.emojis.close, description: 'Menüyü kapat.' }
                 );
 
-                // İşlem Menüsü (Kontrol Paneli)
-                const actionMenu = new StringSelectMenuBuilder()
-                    .setCustomId('ticket_control_menu')
-                    .setPlaceholder('Ticket İşlemleri')
-                    .addOptions(
-                        // { label: 'Ticketı Devral', value: 'claim', emoji: '🙋‍♂️', description: 'Bu ticketın sorumluluğunu al.' }, // Butona taşındı
-                        { label: 'Üye Ekle', value: 'add_user', emoji: config.emojis.member, description: 'Ticketa başka birini ekle.' },
-                        { label: 'Ticketı Sonlandır', value: 'close', emoji: config.emojis.deleteTicket, description: 'Ticketı kapat ve sil.' },
-                        { label: 'İşlem İptal', value: 'cancel_action', emoji: config.emojis.close, description: 'Menüyü kapat.' }
-                    );
+            const menuRow = new ActionRowBuilder().addComponents(actionMenu);
 
-                const menuRow = new ActionRowBuilder().addComponents(actionMenu);
+            // Config'den mesaj içeriğini al ve placeholderları değiştir
+            let contentRaw = isDonate
+                ? (config.ticket.contents?.donate || '<@&{staffRoleID}> | {user}')
+                : (config.ticket.contents?.default || '<@&{staffRoleID}> | {user}');
 
-                // Config'den mesaj içeriğini al ve placeholderları değiştir
-                let contentRaw = isDonate
-                    ? (config.ticket.contents?.donate || '<@&{staffRoleID}> | {user}')
-                    : (config.ticket.contents?.default || '<@&{staffRoleID}> | {user}');
+            const contentMsg = contentRaw
+                .replace('{staffRoleID}', staffRoleID)
+                .replace('{user}', user);
 
-                const contentMsg = contentRaw
-                    .replace('{staffRoleID}', staffRoleID)
-                    .replace('{user}', user);
+            await channel.send({
+                content: contentMsg,
+                embeds: [mainEmbed],
+                components: [statusRow, menuRow]
+            });
 
-                await channel.send({
-                    content: contentMsg,
-                    embeds: [mainEmbed],
-                    components: [statusRow, menuRow]
-                });
+            // Ephemeral Reply Message
+            const replyPrefix = isDonate
+                ? (config.ticket.replies?.donate || 'Donate talebiniz oluşturuldu:')
+                : (config.ticket.replies?.default || 'Destek talebiniz oluşturuldu:');
 
-                // Ephemeral Reply Message
-                const replyPrefix = isDonate
-                    ? (config.ticket.replies?.donate || 'Donate talebiniz oluşturuldu:')
-                    : (config.ticket.replies?.default || 'Destek talebiniz oluşturuldu:');
+            await interaction.editReply({ content: `${replyPrefix} ${channel}` });
 
-                await interaction.editReply({ content: `${replyPrefix} ${channel}` });
+            // Mesaj contentini güncellemek istemiyoruz, sadece reply
+            // Ancak interaction.message (dropdown'ın olduğu mesaj) update edilmeli mi? Hayır, resetlemesine gerek yok.
+            // await interaction.message.edit({ components: interaction.message.components }); // Gereksiz api call
 
-                // Mesaj contentini güncellemek istemiyoruz, sadece reply
-                // Ancak interaction.message (dropdown'ın olduğu mesaj) update edilmeli mi? Hayır, resetlemesine gerek yok.
-                // await interaction.message.edit({ components: interaction.message.components }); // Gereksiz api call
+            // TICKET LOG: OLUŞTURMA
+            Logger.log(guild, 'ticket', {
+                color: config.colors.success,
+                title: 'Ticket Oluşturuldu',
+                description: `${user} tarafından **${ticketTypeName}** kategorisinde ticket açıldı.`,
+                fields: [
+                    { name: 'Ticket No', value: `#${ticketID}`, inline: true },
+                    { name: 'Kanal', value: `${channel}`, inline: true },
+                    { name: 'Kullanıcı', value: `${user.tag}`, inline: true }
+                ],
+                footer: { text: `Ticket ID: ${ticketID}` }
+            });
 
-                // TICKET LOG: OLUŞTURMA
-                Logger.log(guild, 'ticket', {
-                    color: config.colors.success,
-                    title: 'Ticket Oluşturuldu',
-                    description: `${user} tarafından **${ticketTypeName}** kategorisinde ticket açıldı.`,
-                    fields: [
-                        { name: 'Ticket No', value: `#${ticketID}`, inline: true },
-                        { name: 'Kanal', value: `${channel}`, inline: true },
-                        { name: 'Kullanıcı', value: `${user.tag}`, inline: true }
-                    ],
-                    footer: { text: `Ticket ID: ${ticketID}` }
-                });
-
-            } catch (error) {
-                console.error('Ticket oluşturma hatası:', error);
-                if (interaction.deferred || interaction.replied) {
-                    await interaction.editReply({ content: 'Ticket oluşturulurken bir hata meydana geldi.' });
-                }
+        } catch (error) {
+            console.error('Ticket oluşturma hatası:', error);
+            if (interaction.deferred || interaction.replied) {
+                await interaction.editReply({ content: 'Ticket oluşturulurken bir hata meydana geldi.' });
             }
         }
+    }
 
         // 2. TICKET DURUM VE DEVRALMA BUTONLARI
-        else if (interaction.isButton() && (interaction.customId.startsWith('ticket_status_') || interaction.customId === 'ticket_claim')) {
-            // YETKİ KONTROLÜ
-            if (config.ticket.staffRoleId && !hasMasterRole) {
-                if (!interaction.member.roles.cache.has(config.ticket.staffRoleId)) {
-                    return interaction.reply({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true });
-                }
-            }
-
-            // Veritabanı kontrolü
-            const ticket = await Ticket.findOne({ channelId: interaction.channel.id });
-            if (!ticket) return interaction.reply({ content: 'Bu kanal bir ticket kanalı değil veya veritabanında bulunamadı.', ephemeral: true });
-
-            // DEVRALMA İŞLEMİ
-            if (interaction.customId === 'ticket_claim') {
-                if (ticket.claimedBy) return interaction.reply({ content: `Bu ticket zaten <@${ticket.claimedBy}> tarafından devralınmış.`, ephemeral: true });
-
-                // Yetkili mi kontrolü (Basitçe, herkes basabilir mi? Genelde staff basar ama burada perm kontrolü ekleyebiliriz)
-                // Şu anlık herkes basabiliyor varsayalım veya sadece mesajı görebilenler (zaten perm)
-
-                ticket.claimedBy = interaction.user.id;
-                await ticket.save();
-
-                // Embed Güncelle (Yetkili Ekle)
-                const msg = interaction.message;
-                const embed = EmbedBuilder.from(msg.embeds[0]);
-                const fields = embed.data.fields;
-                const authField = fields.find(f => f.name.includes('Yetkili'));
-                if (authField) authField.value = `${interaction.user}`;
-                embed.setFields(fields);
-
-                // Butonu Devre Dışı Bırak
-                const components = msg.components;
-                const newComponents = components.map(row => {
-                    const newRow = ActionRowBuilder.from(row);
-                    newRow.components = newRow.components.map(btn => {
-                        if (btn.data.custom_id === 'ticket_claim') {
-                            btn.setDisabled(true);
-                            btn.setLabel(`Devralındı (${interaction.user.username})`);
-                        }
-                        return btn;
-                    });
-                    return newRow;
-                });
-
-                await msg.edit({ embeds: [embed], components: newComponents });
-
-                // TICKET LOG: DEVRALMA
-                Logger.log(interaction.guild, 'staffTicket', {
-                    color: config.colors.info,
-                    title: 'Ticket Devralındı',
-                    description: `${interaction.user} tarafından ticket devralındı.`,
-                    fields: [
-                        { name: 'Kanal', value: `${interaction.channel}`, inline: true },
-                        { name: 'Yetkili', value: `${interaction.user.tag}`, inline: true }
-                    ]
-                });
-
-                // Webhook ile Mesaj Gönder
-                try {
-                    const webhook = await interaction.channel.createWebhook({
-                        name: interaction.member.displayName, // Sunucu ismi (Nickname)
-                        avatar: interaction.user.displayAvatarURL()
-                    });
-
-                    await webhook.send(`Ben ${interaction.user} size nasıl yardımcı olabilirim?`);
-
-                    // Webhook'u işi bitince silebiliriz veya kalabilir (limit var genelde)
-                    setTimeout(() => webhook.delete().catch(() => { }), 5000);
-
-                } catch (err) {
-                    console.error('Webhook hatası:', err);
-                    await interaction.channel.send(`${interaction.user} ticketı devraldı. (Webhook oluşturulamadı)`);
-                }
-
-                return interaction.reply({ content: 'Ticket başarıyla devralındı.', ephemeral: true });
-            }
-
-            let newStatus = 'Beklemede';
-            let statusEmoji = config.emojis.idle;
-            if (interaction.customId === 'ticket_status_examining') {
-                newStatus = 'İnceleniyor'; statusEmoji = config.emojis.examining;
-            } else if (interaction.customId === 'ticket_status_solved') {
-                newStatus = 'Çözüldü'; statusEmoji = config.emojis.online;
-            }
-
-            // DB Güncelle
-            ticket.status = newStatus;
-            await ticket.save();
-
-            // Embed Güncelle
-            const msg = interaction.message;
-            const embed = EmbedBuilder.from(msg.embeds[0]);
-            const fields = embed.data.fields;
-            const statusField = fields.find(f => f.name.includes('Durum'));
-            if (statusField) statusField.value = `${statusEmoji} ${newStatus}`;
-
-            embed.setFields(fields);
-            await msg.edit({ embeds: [embed] });
-
-            await interaction.reply({ content: `Ticket durumu **${newStatus}** olarak güncellendi.`, ephemeral: true });
+        else if(interaction.isButton() && (interaction.customId.startsWith('ticket_status_') || interaction.customId === 'ticket_claim')) {
+    // YETKİ KONTROLÜ
+    if (config.ticket.staffRoleId && !hasMasterRole) {
+        if (!interaction.member.roles.cache.has(config.ticket.staffRoleId)) {
+            return interaction.reply({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true });
         }
+    }
+
+    // Veritabanı kontrolü
+    const ticket = await Ticket.findOne({ channelId: interaction.channel.id });
+    if (!ticket) return interaction.reply({ content: 'Bu kanal bir ticket kanalı değil veya veritabanında bulunamadı.', ephemeral: true });
+
+    // DEVRALMA İŞLEMİ
+    if (interaction.customId === 'ticket_claim') {
+        if (ticket.claimedBy) return interaction.reply({ content: `Bu ticket zaten <@${ticket.claimedBy}> tarafından devralınmış.`, ephemeral: true });
+
+        // Yetkili mi kontrolü (Basitçe, herkes basabilir mi? Genelde staff basar ama burada perm kontrolü ekleyebiliriz)
+        // Şu anlık herkes basabiliyor varsayalım veya sadece mesajı görebilenler (zaten perm)
+
+        ticket.claimedBy = interaction.user.id;
+        await ticket.save();
+
+        // Embed Güncelle (Yetkili Ekle)
+        const msg = interaction.message;
+        const embed = EmbedBuilder.from(msg.embeds[0]);
+        const fields = embed.data.fields;
+        const authField = fields.find(f => f.name.includes('Yetkili'));
+        if (authField) authField.value = `${interaction.user}`;
+        embed.setFields(fields);
+
+        // Butonu Devre Dışı Bırak
+        const components = msg.components;
+        const newComponents = components.map(row => {
+            const newRow = ActionRowBuilder.from(row);
+            newRow.components = newRow.components.map(btn => {
+                if (btn.data.custom_id === 'ticket_claim') {
+                    btn.setDisabled(true);
+                    btn.setLabel(`Devralındı (${interaction.user.username})`);
+                }
+                return btn;
+            });
+            return newRow;
+        });
+
+        await msg.edit({ embeds: [embed], components: newComponents });
+
+        // TICKET LOG: DEVRALMA
+        Logger.log(interaction.guild, 'staffTicket', {
+            color: config.colors.info,
+            title: 'Ticket Devralındı',
+            description: `${interaction.user} tarafından ticket devralındı.`,
+            fields: [
+                { name: 'Kanal', value: `${interaction.channel}`, inline: true },
+                { name: 'Yetkili', value: `${interaction.user.tag}`, inline: true }
+            ]
+        });
+
+        // Webhook ile Mesaj Gönder
+        try {
+            const webhook = await interaction.channel.createWebhook({
+                name: interaction.member.displayName, // Sunucu ismi (Nickname)
+                avatar: interaction.user.displayAvatarURL()
+            });
+
+            await webhook.send(`Ben ${interaction.user} size nasıl yardımcı olabilirim?`);
+
+            // Webhook'u işi bitince silebiliriz veya kalabilir (limit var genelde)
+            setTimeout(() => webhook.delete().catch(() => { }), 5000);
+
+        } catch (err) {
+            console.error('Webhook hatası:', err);
+            await interaction.channel.send(`${interaction.user} ticketı devraldı. (Webhook oluşturulamadı)`);
+        }
+
+        return interaction.reply({ content: 'Ticket başarıyla devralındı.', ephemeral: true });
+    }
+
+    let newStatus = 'Beklemede';
+    let statusEmoji = config.emojis.idle;
+    if (interaction.customId === 'ticket_status_examining') {
+        newStatus = 'İnceleniyor'; statusEmoji = config.emojis.examining;
+    } else if (interaction.customId === 'ticket_status_solved') {
+        newStatus = 'Çözüldü'; statusEmoji = config.emojis.online;
+    }
+
+    // DB Güncelle
+    ticket.status = newStatus;
+    await ticket.save();
+
+    // Embed Güncelle
+    const msg = interaction.message;
+    const embed = EmbedBuilder.from(msg.embeds[0]);
+    const fields = embed.data.fields;
+    const statusField = fields.find(f => f.name.includes('Durum'));
+    if (statusField) statusField.value = `${statusEmoji} ${newStatus}`;
+
+    embed.setFields(fields);
+    await msg.edit({ embeds: [embed] });
+
+    await interaction.reply({ content: `Ticket durumu **${newStatus}** olarak güncellendi.`, ephemeral: true });
+}
 
         // 3. TICKET KONTROL MENÜSÜ
         else if (interaction.isStringSelectMenu() && interaction.customId === 'ticket_control_menu') {
-            const action = interaction.values[0];
+    const action = interaction.values[0];
 
-            if (action !== 'cancel_action') {
-                // YETKİ KONTROLÜ (İptal hariç her şeyde sor)
-                if (config.ticket.staffRoleId && !hasMasterRole) {
-                    if (!interaction.member.roles.cache.has(config.ticket.staffRoleId)) {
-                        return interaction.reply({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true });
-                    }
-                }
-            }
-
-            const ticket = await Ticket.findOne({ channelId: interaction.channel.id });
-
-            if (action === 'cancel_action') {
-                await interaction.update({ components: interaction.message.components });
-                return;
-            }
-
-            if (!ticket) return interaction.reply({ content: 'Ticket veritabanında bulunamadı.', ephemeral: true });
-
-            // A) Claim (Devral) - ARTIK BUTONDA
-
-            // B) Close (Kapat)
-            if (action === 'close') {
-                await interaction.reply({ content: 'Ticket kapatılıyor, 5 saniye sonra silinecek...', ephemeral: true });
-
-                // TICKET LOG: KAPATMA & TRANSCRIPT
-                try {
-                    // Mesajları Çek (Limit: 100 - İstenirse artırılabilir)
-                    const messages = await interaction.channel.messages.fetch({ limit: 100 });
-                    const transcript = messages.reverse().map(m => `[${m.createdAt.toLocaleString()}] ${m.author.tag}: ${m.content} ${m.attachments.size > 0 ? '(Görsel/Dosya)' : ''}`).join('\n');
-
-                    const buffer = Buffer.from(transcript, 'utf-8');
-                    const transcriptFile = { attachment: buffer, name: `ticket-log-${interaction.channel.name}.txt` };
-
-                    const logChannelId = config.logs.channels.ticket;
-                    const logChannel = interaction.guild.channels.cache.find(c => c.name === logChannelId || c.id === logChannelId);
-
-                    if (logChannel) {
-                        const closeEmbed = new EmbedBuilder()
-                            .setColor(config.colors.error)
-                            .setTitle('Ticket Kapatıldı')
-                            .setDescription(`${interaction.user} tarafından ticket kapatıldı.`)
-                            .addFields(
-                                { name: 'Kanal', value: `${interaction.channel.name}`, inline: true },
-                                { name: 'Kapatan', value: `${interaction.user.tag}`, inline: true }
-                            )
-                            .setTimestamp();
-
-                        await logChannel.send({ embeds: [closeEmbed], files: [transcriptFile] });
-                    }
-                } catch (e) {
-                    console.error('Transcript hatası:', e);
-                }
-
-                await Ticket.findOneAndUpdate({ channelId: interaction.channel.id }, { status: 'closed' });
-                setTimeout(() => {
-                    interaction.channel.delete().catch(() => { });
-                }, 5000);
-            }
-
-            // C) Add User (Kullanıcı Ekle - Modal)
-            if (action === 'add_user') {
-                const modal = new ModalBuilder()
-                    .setCustomId('ticket_add_user_modal')
-                    .setTitle('Ticketa Üye Ekle');
-
-                const userIdInput = new TextInputBuilder()
-                    .setCustomId('target_user_id')
-                    .setLabel('Kullanıcı ID')
-                    .setStyle(TextInputStyle.Short)
-                    .setPlaceholder('123456789...')
-                    .setRequired(true);
-
-                const row = new ActionRowBuilder().addComponents(userIdInput);
-                modal.addComponents(row);
-                await interaction.showModal(modal);
+    if (action !== 'cancel_action') {
+        // YETKİ KONTROLÜ (İptal hariç her şeyde sor)
+        if (config.ticket.staffRoleId && !hasMasterRole) {
+            if (!interaction.member.roles.cache.has(config.ticket.staffRoleId)) {
+                return interaction.reply({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true });
             }
         }
+    }
 
-        // 4. MODAL SUBMIT (Kullanıcı Ekleme Sonucu)
-        else if (interaction.isModalSubmit() && interaction.customId === 'ticket_add_user_modal') {
-            const targetId = interaction.fields.getTextInputValue('target_user_id');
-            try {
-                await interaction.channel.permissionOverwrites.edit(targetId, {
-                    ViewChannel: true,
-                    SendMessages: true
-                });
-                await interaction.reply({ content: `<@${targetId}> başarıyla ticketa eklendi. ${config.emojis.confirm}` });
-            } catch (error) {
-                await interaction.reply({ content: 'Kullanıcı eklenirken hata oluştu. ID hatalı olabilir.', ephemeral: true });
-            }
-        }
+    const ticket = await Ticket.findOne({ channelId: interaction.channel.id });
 
-        // 5. WHITELIST RED MODAL HANDLER
-        else if (interaction.isModalSubmit() && interaction.customId.startsWith('whitelist_red_modal_')) {
-            const targetUserId = interaction.customId.split('_')[3];
-            const reason = interaction.fields.getTextInputValue('rejection_reason');
+    if (action === 'cancel_action') {
+        await interaction.update({ components: interaction.message.components });
+        return;
+    }
 
-            try {
-                const targetUser = await interaction.client.users.fetch(targetUserId);
-                const targetMember = await interaction.guild.members.fetch(targetUserId);
+    if (!ticket) return interaction.reply({ content: 'Ticket veritabanında bulunamadı.', ephemeral: true });
 
-                // Red rolü ver
-                const rejectedRole = interaction.guild.roles.cache.get(config.moderation.whitelistRejectedRole);
-                if (rejectedRole) {
-                    await targetMember.roles.add(rejectedRole);
-                }
+    // A) Claim (Devral) - ARTIK BUTONDA
 
-                // Bildirim kanalına mesaj gönder
-                const logChannel = interaction.guild.channels.cache.get(config.moderation.whitelistLogChannel);
+    // B) Close (Kapat)
+    if (action === 'close') {
+        await interaction.reply({ content: 'Ticket kapatılıyor, 5 saniye sonra silinecek...', ephemeral: true });
 
-                if (logChannel) {
-                    await logChannel.send({
-                        content: `${targetUser} Whitelist başvurunuz **${reason}** nedeniyle reddedilmiştir, lütfen başvurunuzu gözden geçirerek tekrardan atınız. ${config.emojis.applicationDenied}`
-                    });
-                }
+        // TICKET LOG: KAPATMA & TRANSCRIPT
+        try {
+            // Mesajları Çek (Limit: 100 - İstenirse artırılabilir)
+            const messages = await interaction.channel.messages.fetch({ limit: 100 });
+            const transcript = messages.reverse().map(m => `[${m.createdAt.toLocaleString()}] ${m.author.tag}: ${m.content} ${m.attachments.size > 0 ? '(Görsel/Dosya)' : ''}`).join('\n');
 
-                await interaction.reply({
-                    content: `${config.emojis.confirm} ${targetUser} whitelist başvurusu reddedildi ve bildirim gönderildi.`,
-                    ephemeral: true
-                });
+            const buffer = Buffer.from(transcript, 'utf-8');
+            const transcriptFile = { attachment: buffer, name: `ticket-log-${interaction.channel.name}.txt` };
 
-            } catch (error) {
-                console.error('Whitelist Red Modal hatası:', error);
-                await interaction.reply({
-                    content: `${config.emojis.reject} Bir hata oluştu. Lütfen tekrar deneyin.`,
-                    ephemeral: true
-                });
-            }
-        }
+            const logChannelId = config.logs.channels.ticket;
+            const logChannel = interaction.guild.channels.cache.find(c => c.name === logChannelId || c.id === logChannelId);
 
-        // 6. YASAKLAMA MODAL HANDLER
-        else if (interaction.isModalSubmit() && interaction.customId.startsWith('punishment_modal_')) {
-            const targetUserId = interaction.customId.split('_')[2];
-            const punishmentType = interaction.fields.getTextInputValue('punishment_type').toUpperCase();
-            const reason = interaction.fields.getTextInputValue('punishment_reason');
-
-            try {
-                const targetUser = await interaction.client.users.fetch(targetUserId);
-                const targetMember = await interaction.guild.members.fetch(targetUserId).catch(() => null);
-                const punishmentChannel = interaction.guild.channels.cache.get(config.moderation.punishmentChannel);
-
-                if (!punishmentChannel) {
-                    return interaction.reply({ content: `${config.emojis.reject} Ceza kanalı bulunamadı. Config dosyasını kontrol edin.`, ephemeral: true });
-                }
-
-                // Hiyerarşi Kontrolü
-                if (targetMember) {
-                    const authorHighestRole = interaction.member.roles.highest.position;
-                    const targetHighestRole = targetMember.roles.highest.position;
-
-                    if (!hasMasterRole && targetHighestRole >= authorHighestRole) {
-                        return interaction.reply({
-                            content: `${config.emojis.reject} Kendinizden üst veya aynı yetkideki bir kişiyi yasaklayamazsınız.`,
-                            ephemeral: true
-                        });
-                    }
-                }
-
-                // Veritabanından toplam ceza sayısını al ve ID oluştur - (Moved to below)
-
-                // Yasaklama komutu kullanıldığında kişi her zaman banlanır
-                try {
-                    await interaction.guild.members.ban(targetUser.id, {
-                        reason: `${reason} | Tür: ${punishmentType} | Yetkili: ${interaction.user.tag}`
-                    });
-                    console.log(`[CEZA${config.emojis.glass}] ${targetUser.tag} sunucudan yasaklandı.`);
-
-                    // LOG: PENALTY (Logger ile Loglama)
-                    Logger.log(interaction.guild, 'penalty', {
-                        color: config.colors.error,
-                        title: 'Ceza İşlemi Uygulandı',
-                        description: `${targetUser} kullanıcısına ceza işlemi uygulandı.`,
-                        fields: [
-                            { name: `${config.emojis.discord} Ceza Alan`, value: `${targetUser.tag} (${targetUser.id})`, inline: true },
-                            { name: `${config.emojis.shield} Yetkili`, value: `${interaction.user.tag}`, inline: true },
-                            { name: `${config.emojis.warning} Tür`, value: punishmentType, inline: true },
-                            { name: `${config.emojis.info} Sebep`, value: reason, inline: false }
-                        ]
-                    });
-
-                } catch (banError) {
-                    console.error('[CEZA] Ban hatası:', banError);
-                }
-
-                // --- CEZA ID OLUŞTURMA ---
-                const totalPunishments = await Punishment.countDocuments({ guildId: interaction.guild.id });
-                const punishmentId = (totalPunishments + 1).toString();
-
-                const newPunishment = new Punishment({
-                    guildId: interaction.guild.id,
-                    punishmentId: punishmentId,
-                    targetUserId: targetUser.id,
-                    targetUserTag: targetUser.tag,
-                    staffUserId: interaction.user.id,
-                    staffUserTag: interaction.user.tag,
-                    punishmentType: punishmentType,
-                    reason: reason
-                });
-                await newPunishment.save();
-
-                // Embed (Reference Screenshot'a göre)
-                const punishmentEmbed = new EmbedBuilder()
-                    .setColor('#2f3136')
-                    .setAuthor({
-                        name: targetUser.username,
-                        iconURL: targetUser.displayAvatarURL({ dynamic: true })
-                    })
-                    .setDescription(` ${config.emojis.moderator} **${interaction.user}** tarafından bir kişi sunucuda <t:${Math.floor(Date.now() / 1000)}:R> yasaklandı.`)
-                    .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
+            if (logChannel) {
+                const closeEmbed = new EmbedBuilder()
+                    .setColor(config.colors.error)
+                    .setTitle('Ticket Kapatıldı')
+                    .setDescription(`${interaction.user} tarafından ticket kapatıldı.`)
                     .addFields(
-                        { name: `${config.emojis.glass} Ceza Türü:`, value: punishmentType, inline: false },
-                        { name: `${config.emojis.member} Yasaklanan:`, value: `${config.emojis.member} <@${targetUser.id}>\n(${targetUser.id})`, inline: false },
-                        { name: `${config.emojis.shield} Yasaklayan:`, value: `${config.emojis.moderator} <@${interaction.user.id}>`, inline: false },
-                        { name: `${config.emojis.warning2} Sebep:`, value: reason || 'Belirtilmedi', inline: false },
-                        { name: `${config.emojis.paper} Ceza ID:`, value: `\`#${punishmentId}\``, inline: true }
+                        { name: 'Kanal', value: `${interaction.channel.name}`, inline: true },
+                        { name: 'Kapatan', value: `${interaction.user.tag}`, inline: true }
                     )
-                    .setFooter({ text: `${interaction.client.user.username} | Ceza Sistemi | ID: #${punishmentId}` })
                     .setTimestamp();
 
-                // Ceza ID butonuyla birlikte gönder
-                const idButton = new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId(`punishment_id_${punishmentId}`)
-                        .setLabel(` Ceza ID: #${punishmentId}`)
-                        .setStyle(ButtonStyle.Danger)
-                        .setDisabled(true)
-                );
+                await logChannel.send({ embeds: [closeEmbed], files: [transcriptFile] });
+            }
+        } catch (e) {
+            console.error('Transcript hatası:', e);
+        }
 
-                await punishmentChannel.send({
-                    embeds: [punishmentEmbed],
-                    components: [idButton]
-                });
+        await Ticket.findOneAndUpdate({ channelId: interaction.channel.id }, { status: 'closed' });
+        setTimeout(() => {
+            interaction.channel.delete().catch(() => { });
+        }, 5000);
+    }
 
-                await interaction.reply({
-                    content: `${config.emojis.confirm} Ceza kaydı başarıyla ${punishmentChannel} kanalına gönderildi. (ID: #${punishmentId})`,
-                    ephemeral: true
-                });
+    // C) Add User (Kullanıcı Ekle - Modal)
+    if (action === 'add_user') {
+        const modal = new ModalBuilder()
+            .setCustomId('ticket_add_user_modal')
+            .setTitle('Ticketa Üye Ekle');
 
-            } catch (error) {
-                console.error('Yasaklama modal hatası:', error);
-                await interaction.reply({
-                    content: `${config.emojis.reject} Bir hata oluştu. Lütfen tekrar deneyin.`,
+        const userIdInput = new TextInputBuilder()
+            .setCustomId('target_user_id')
+            .setLabel('Kullanıcı ID')
+            .setStyle(TextInputStyle.Short)
+            .setPlaceholder('123456789...')
+            .setRequired(true);
+
+        const row = new ActionRowBuilder().addComponents(userIdInput);
+        modal.addComponents(row);
+        await interaction.showModal(modal);
+    }
+}
+
+// 4. MODAL SUBMIT (Kullanıcı Ekleme Sonucu)
+else if (interaction.isModalSubmit() && interaction.customId === 'ticket_add_user_modal') {
+    const targetId = interaction.fields.getTextInputValue('target_user_id');
+    try {
+        await interaction.channel.permissionOverwrites.edit(targetId, {
+            ViewChannel: true,
+            SendMessages: true
+        });
+        await interaction.reply({ content: `<@${targetId}> başarıyla ticketa eklendi. ${config.emojis.confirm}` });
+    } catch (error) {
+        await interaction.reply({ content: 'Kullanıcı eklenirken hata oluştu. ID hatalı olabilir.', ephemeral: true });
+    }
+}
+
+// 5. WHITELIST RED MODAL HANDLER
+else if (interaction.isModalSubmit() && interaction.customId.startsWith('whitelist_red_modal_')) {
+    const targetUserId = interaction.customId.split('_')[3];
+    const reason = interaction.fields.getTextInputValue('rejection_reason');
+
+    try {
+        const targetUser = await interaction.client.users.fetch(targetUserId);
+        const targetMember = await interaction.guild.members.fetch(targetUserId);
+
+        // Red rolü ver
+        const rejectedRole = interaction.guild.roles.cache.get(config.moderation.whitelistRejectedRole);
+        if (rejectedRole) {
+            await targetMember.roles.add(rejectedRole);
+        }
+
+        // Bildirim kanalına mesaj gönder
+        const logChannel = interaction.guild.channels.cache.get(config.moderation.whitelistLogChannel);
+
+        if (logChannel) {
+            await logChannel.send({
+                content: `${targetUser} Whitelist başvurunuz **${reason}** nedeniyle reddedilmiştir, lütfen başvurunuzu gözden geçirerek tekrardan atınız. ${config.emojis.applicationDenied}`
+            });
+        }
+
+        await interaction.reply({
+            content: `${config.emojis.confirm} ${targetUser} whitelist başvurusu reddedildi ve bildirim gönderildi.`,
+            ephemeral: true
+        });
+
+    } catch (error) {
+        console.error('Whitelist Red Modal hatası:', error);
+        await interaction.reply({
+            content: `${config.emojis.reject} Bir hata oluştu. Lütfen tekrar deneyin.`,
+            ephemeral: true
+        });
+    }
+}
+
+// 6. YASAKLAMA MODAL HANDLER
+else if (interaction.isModalSubmit() && interaction.customId.startsWith('punishment_modal_')) {
+    const targetUserId = interaction.customId.split('_')[2];
+    const punishmentType = interaction.fields.getTextInputValue('punishment_type').toUpperCase();
+    const reason = interaction.fields.getTextInputValue('punishment_reason');
+
+    try {
+        const targetUser = await interaction.client.users.fetch(targetUserId);
+        const targetMember = await interaction.guild.members.fetch(targetUserId).catch(() => null);
+        const punishmentChannel = interaction.guild.channels.cache.get(config.moderation.punishmentChannel);
+
+        if (!punishmentChannel) {
+            return interaction.reply({ content: `${config.emojis.reject} Ceza kanalı bulunamadı. Config dosyasını kontrol edin.`, ephemeral: true });
+        }
+
+        // Hiyerarşi Kontrolü
+        if (targetMember) {
+            const authorHighestRole = interaction.member.roles.highest.position;
+            const targetHighestRole = targetMember.roles.highest.position;
+
+            if (!hasMasterRole && targetHighestRole >= authorHighestRole) {
+                return interaction.reply({
+                    content: `${config.emojis.reject} Kendinizden üst veya aynı yetkideki bir kişiyi yasaklayamazsınız.`,
                     ephemeral: true
                 });
             }
         }
 
-        else if (interaction.isButton() && interaction.customId.startsWith('team_')) {
-            const parts = interaction.customId.split('_');
-            const action = parts[1];
-            const teamId = parts[parts.length - 1];
+        // Veritabanından toplam ceza sayısını al ve ID oluştur - (Moved to below)
 
-            // Modal açılacaksa defer yapma, diğerlerinde yap
-            const isModalAction = action === 'add' && parts[2] === 'member';
+        // Yasaklama komutu kullanıldığında kişi her zaman banlanır
+        try {
+            await interaction.guild.members.ban(targetUser.id, {
+                reason: `${reason} | Tür: ${punishmentType} | Yetkili: ${interaction.user.tag}`
+            });
+            console.log(`[CEZA${config.emojis.glass}] ${targetUser.tag} sunucudan yasaklandı.`);
 
-            if (!isModalAction) {
-                await interaction.deferReply();
-            }
+            // LOG: PENALTY (Logger ile Loglama)
+            Logger.log(interaction.guild, 'penalty', {
+                color: config.colors.error,
+                title: 'Ceza İşlemi Uygulandı',
+                description: `${targetUser} kullanıcısına ceza işlemi uygulandı.`,
+                fields: [
+                    { name: `${config.emojis.discord} Ceza Alan`, value: `${targetUser.tag} (${targetUser.id})`, inline: true },
+                    { name: `${config.emojis.shield} Yetkili`, value: `${interaction.user.tag}`, inline: true },
+                    { name: `${config.emojis.warning} Tür`, value: punishmentType, inline: true },
+                    { name: `${config.emojis.info} Sebep`, value: reason, inline: false }
+                ]
+            });
 
-            const team = await Team.findById(teamId);
-            if (!team) {
-                const reply = { content: `${config.emojis.reject} Ekip bulunamadı.`, ephemeral: true };
+        } catch (banError) {
+            console.error('[CEZA] Ban hatası:', banError);
+        }
+
+        // --- CEZA ID OLUŞTURMA ---
+        const totalPunishments = await Punishment.countDocuments({ guildId: interaction.guild.id });
+        const punishmentId = (totalPunishments + 1).toString();
+
+        const newPunishment = new Punishment({
+            guildId: interaction.guild.id,
+            punishmentId: punishmentId,
+            targetUserId: targetUser.id,
+            targetUserTag: targetUser.tag,
+            staffUserId: interaction.user.id,
+            staffUserTag: interaction.user.tag,
+            punishmentType: punishmentType,
+            reason: reason
+        });
+        await newPunishment.save();
+
+        // Embed (Reference Screenshot'a göre)
+        const punishmentEmbed = new EmbedBuilder()
+            .setColor('#2f3136')
+            .setAuthor({
+                name: targetUser.username,
+                iconURL: targetUser.displayAvatarURL({ dynamic: true })
+            })
+            .setDescription(` ${config.emojis.moderator} **${interaction.user}** tarafından bir kişi sunucuda <t:${Math.floor(Date.now() / 1000)}:R> yasaklandı.`)
+            .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
+            .addFields(
+                { name: `${config.emojis.glass} Ceza Türü:`, value: punishmentType, inline: false },
+                { name: `${config.emojis.member} Yasaklanan:`, value: `${config.emojis.member} <@${targetUser.id}>\n(${targetUser.id})`, inline: false },
+                { name: `${config.emojis.shield} Yasaklayan:`, value: `${config.emojis.moderator} <@${interaction.user.id}>`, inline: false },
+                { name: `${config.emojis.warning2} Sebep:`, value: reason || 'Belirtilmedi', inline: false },
+                { name: `${config.emojis.paper} Ceza ID:`, value: `\`#${punishmentId}\``, inline: true }
+            )
+            .setFooter({ text: `${interaction.client.user.username} | Ceza Sistemi | ID: #${punishmentId}` })
+            .setTimestamp();
+
+        // Ceza ID butonuyla birlikte gönder
+        const idButton = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+                .setCustomId(`punishment_id_${punishmentId}`)
+                .setLabel(` Ceza ID: #${punishmentId}`)
+                .setStyle(ButtonStyle.Danger)
+                .setDisabled(true)
+        );
+
+        await punishmentChannel.send({
+            embeds: [punishmentEmbed],
+            components: [idButton]
+        });
+
+        await interaction.reply({
+            content: `${config.emojis.confirm} Ceza kaydı başarıyla ${punishmentChannel} kanalına gönderildi. (ID: #${punishmentId})`,
+            ephemeral: true
+        });
+
+    } catch (error) {
+        console.error('Yasaklama modal hatası:', error);
+        await interaction.reply({
+            content: `${config.emojis.reject} Bir hata oluştu. Lütfen tekrar deneyin.`,
+            ephemeral: true
+        });
+    }
+}
+
+else if (interaction.isButton() && interaction.customId.startsWith('team_')) {
+    const parts = interaction.customId.split('_');
+    const action = parts[1];
+    const teamId = parts[parts.length - 1];
+
+    // Modal açılacaksa defer yapma, diğerlerinde yap
+    const isModalAction = action === 'add' && parts[2] === 'member';
+
+    if (!isModalAction) {
+        await interaction.deferReply();
+    }
+
+    const team = await Team.findById(teamId);
+    if (!team) {
+        const reply = { content: `${config.emojis.reject} Ekip bulunamadı.`, ephemeral: true };
+        return isModalAction ? interaction.reply(reply) : interaction.editReply(reply);
+    }
+
+    // Yetki kontrolü (Blacklist dışındaki işlemler için Genel Ekip Yetkilisi kontrolü)
+    if (action !== 'blacklist') {
+        if (config.team && config.team.staffRole && !hasMasterRole) {
+            const allowedRoles = Array.isArray(config.team.staffRole)
+                ? config.team.staffRole
+                : [config.team.staffRole];
+            const hasPermission = allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId));
+            if (!hasPermission) {
+                const reply = { content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true };
                 return isModalAction ? interaction.reply(reply) : interaction.editReply(reply);
             }
-
-            // Yetki kontrolü (Blacklist dışındaki işlemler için Genel Ekip Yetkilisi kontrolü)
-            if (action !== 'blacklist') {
-                if (config.team && config.team.staffRole && !hasMasterRole) {
-                    const allowedRoles = Array.isArray(config.team.staffRole)
-                        ? config.team.staffRole
-                        : [config.team.staffRole];
-                    const hasPermission = allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId));
-                    if (!hasPermission) {
-                        const reply = { content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true };
-                        return isModalAction ? interaction.reply(reply) : interaction.editReply(reply);
-                    }
-                }
-            }
-
-            // ÜYE EKLEME (MODAL AÇ)
-            if (isModalAction) {
-                const modal = new ModalBuilder()
-                    .setCustomId(`team_add_member_modal_${teamId}`)
-                    .setTitle(`Ekibe Üye Ekle: ${team.teamName.substring(0, 20)}`);
-
-                const input = new TextInputBuilder()
-                    .setCustomId('member_ids')
-                    .setLabel('Kullanıcı IDleri (Boşluk/Virgül ile)')
-                    .setStyle(TextInputStyle.Paragraph)
-                    .setPlaceholder('123456789012345678 9876543210...')
-                    .setRequired(true);
-
-                const row = new ActionRowBuilder().addComponents(input);
-                modal.addComponents(row);
-                await interaction.showModal(modal);
-                return;
-            }
-
-            // TOPLU WHITELIST
-            if (action === 'whitelist' && parts[2] === 'all') {
-                let success = 0, fail = 0;
-                const whitelistRole = config.moderation.whitelistRole;
-                const rolesToRemove = config.moderation.whitelistRemoveRoles || [];
-
-                for (const memberId of team.members) {
-                    try {
-                        const member = await interaction.guild.members.fetch(memberId).catch(() => null);
-                        if (member) {
-                            const roleArray = Array.isArray(rolesToRemove) ? rolesToRemove : [rolesToRemove];
-                            for (const roleId of roleArray) {
-                                if (roleId && member.roles.cache.has(roleId)) await member.roles.remove(roleId);
-                            }
-                            await member.roles.add(whitelistRole);
-                            success++;
-                        } else fail++;
-                    } catch { fail++; }
-                }
-
-                // TEAM LOG: WHITELIST
-                Logger.log(interaction.guild, 'team', {
-                    color: config.colors.success,
-                    title: 'Ekip: Toplu Whitelist',
-                    description: `**${team.teamName}** ekibi için toplu whitelist işlemi uygulandı.`,
-                    fields: [
-                        { name: 'Yönetici', value: `${interaction.user}`, inline: true },
-                        { name: 'Sonuç', value: `Başarılı: ${success}, Başarısız: ${fail}`, inline: true }
-                    ]
-                });
-
-                return interaction.editReply({ content: `${config.emojis.confirm} **${team.teamName.toUpperCase()}** - Toplu whitelist tamamlandı. Başarılı: ${success}, Başarısız: ${fail}` });
-            }
-
-            // TOPLU BLACKLIST
-            if (action === 'blacklist' && parts[2] === 'all') {
-                if (config.moderation && config.moderation.blacklistStaffRole) {
-                    const allowedRoles = Array.isArray(config.moderation.blacklistStaffRole)
-                        ? config.moderation.blacklistStaffRole
-                        : [config.moderation.blacklistStaffRole];
-                    if (!allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId)) && !hasMasterRole) {
-                        return interaction.editReply({ content: `${config.emojis.reject} Bu işlem için BlacklistStaffRole yetkiniz yok.` });
-                    }
-                }
-
-                let success = 0, fail = 0;
-                const blacklistRole = config.moderation.blacklistRole;
-
-                for (const memberId of team.members) {
-                    try {
-                        const member = await interaction.guild.members.fetch(memberId).catch(() => null);
-                        if (member) {
-                            await member.roles.set([blacklistRole]);
-                            success++;
-                        } else fail++;
-                    } catch { fail++; }
-                }
-
-                // TEAM LOG: BLACKLIST
-                Logger.log(interaction.guild, 'team', {
-                    color: config.colors.error,
-                    title: 'Ekip: Toplu Blacklist',
-                    description: `**${team.teamName}** ekibi için toplu blacklist işlemi uygulandı.`,
-                    fields: [
-                        { name: 'Yönetici', value: `${interaction.user}`, inline: true },
-                        { name: 'Sonuç', value: `Başarılı: ${success}, Başarısız: ${fail}`, inline: true }
-                    ]
-                });
-
-                return interaction.editReply({ content: `${config.emojis.glass} **${team.teamName.toUpperCase()}** - Toplu blacklist tamamlandı. Başarılı: ${success}, Başarısız: ${fail}` });
-            }
-
-            // PERM ÇEK
-            if (action === 'remove' && parts[2] === 'perm') {
-                let success = 0, fail = 0;
-                const permRoles = config.team.permRoles || [];
-                const unregisteredRole = config.roles.unregisteredRole;
-
-                for (const memberId of team.members) {
-                    try {
-                        const member = await interaction.guild.members.fetch(memberId).catch(() => null);
-                        if (member) {
-                            for (const roleId of permRoles) {
-                                if (member.roles.cache.has(roleId)) await member.roles.remove(roleId);
-                            }
-                            if (team.roleId && member.roles.cache.has(team.roleId)) await member.roles.remove(team.roleId);
-                            if (unregisteredRole) {
-                                const unregArray = Array.isArray(unregisteredRole) ? unregisteredRole : [unregisteredRole];
-                                for (const ur of unregArray) await member.roles.add(ur);
-                            }
-                            success++;
-                        } else fail++;
-                    } catch { fail++; }
-                }
-
-                // TEAM LOG: PERM ÇEK
-                Logger.log(interaction.guild, 'team', {
-                    color: config.colors.warning,
-                    title: 'Ekip: Yetkiler Çekildi',
-                    description: `**${team.teamName}** ekibinin yetkileri çekildi ve kayıtsıza atıldı.`,
-                    fields: [
-                        { name: 'Yönetici', value: `${interaction.user}`, inline: true },
-                        { name: 'Sonuç', value: `Başarılı: ${success}, Başarısız: ${fail}`, inline: true }
-                    ]
-                });
-
-                return interaction.editReply({ content: `${config.emojis.trash} **${team.teamName.toUpperCase()}** - Perm çekme tamamlandı. Başarılı: ${success}, Başarısız: ${fail}` });
-            }
-
-            // EKİBİ SİL
-            if (action === 'delete') {
-                try {
-                    const isSameChannel = interaction.channelId === team.channelId;
-
-                    const channel = interaction.guild.channels.cache.get(team.channelId);
-                    if (channel) await channel.delete().catch(() => { });
-
-                    const role = interaction.guild.roles.cache.get(team.roleId);
-                    if (role) await role.delete().catch(() => { });
-
-                    await Team.deleteOne({ _id: team._id });
-
-                    // TEAM LOG: EKIP SILME
-                    Logger.log(interaction.guild, 'team', {
-                        color: config.colors.error,
-                        fields: [
-                            { name: 'Silen Yönetici', value: `${interaction.user}`, inline: true }
-                        ]
-                    });
-                    if (!isSameChannel) {
-                        return interaction.editReply({ content: `${config.emojis.trash} **${team.teamName.toUpperCase()}** ekibi, odası ve rolü başarıyla silindi.` }).catch(() => { });
-                    } else {
-                        console.log(`[Ekip] ${team.teamName} silindi, kanal silindiği için cevap gönderilmedi.`);
-                    }
-                } catch (error) {
-                    console.error('Ekip silme hatası:', error);
-                    try {
-                        await interaction.editReply({ content: `${config.emojis.reject} Ekip silinirken bir hata oluştu.` });
-                    } catch { /* İgnore if message is deleted */ }
-                }
-            }
         }
+    }
 
-        // 7.5 TEAM ADD MEMBER MODAL SUBMIT
-        else if (interaction.isModalSubmit() && interaction.customId.startsWith('team_add_member_modal_')) {
-            await interaction.deferReply();
-            const teamId = interaction.customId.replace('team_add_member_modal_', '');
-            const rawInput = interaction.fields.getTextInputValue('member_ids');
+    // ÜYE EKLEME (MODAL AÇ)
+    if (isModalAction) {
+        const modal = new ModalBuilder()
+            .setCustomId(`team_add_member_modal_${teamId}`)
+            .setTitle(`Ekibe Üye Ekle: ${team.teamName.substring(0, 20)}`);
 
-            const team = await Team.findById(teamId);
-            if (!team) return interaction.editReply({ content: 'Ekip bulunamadı.' });
+        const input = new TextInputBuilder()
+            .setCustomId('member_ids')
+            .setLabel('Kullanıcı IDleri (Boşluk/Virgül ile)')
+            .setStyle(TextInputStyle.Paragraph)
+            .setPlaceholder('123456789012345678 9876543210...')
+            .setRequired(true);
 
-            // ID'leri ayrıştır
-            const targetIds = rawInput.split(/[,\s]+/).filter(id => /^\d{17,19}$/.test(id));
-            if (targetIds.length === 0) return interaction.editReply({ content: 'Geçerli bir ID bulunamadı.' });
+        const row = new ActionRowBuilder().addComponents(input);
+        modal.addComponents(row);
+        await interaction.showModal(modal);
+        return;
+    }
 
-            const result = { success: [], failed: [], alreadyIn: [] };
-            let changesMade = false;
+    // TOPLU WHITELIST
+    if (action === 'whitelist' && parts[2] === 'all') {
+        let success = 0, fail = 0;
+        const whitelistRole = config.moderation.whitelistRole;
+        const rolesToRemove = config.moderation.whitelistRemoveRoles || [];
 
-            for (const userId of targetIds) {
-                if (team.members.includes(userId)) {
-                    result.alreadyIn.push(`<@${userId}>`);
-                    continue;
-                }
-
-                try {
-                    const member = await interaction.guild.members.fetch(userId).catch(() => null);
-                    if (member) {
-                        team.members.push(userId);
-                        if (team.roleId) await member.roles.add(team.roleId).catch(() => { });
-                        result.success.push(`<@${userId}>`);
-                        changesMade = true;
-                    } else {
-                        result.failed.push(`ID: ${userId} (Sunucuda yok)`);
-                    }
-                } catch (e) {
-                    result.failed.push(`ID: ${userId} (Hata)`);
-                }
-            }
-
-            if (changesMade) await team.save();
-
-            // Log
-            if (result.success.length > 0) {
-                Logger.log(interaction.guild, 'team', {
-                    color: config.colors.success,
-                    title: 'Ekibe Üye Eklendi (Panel)',
-                    description: `${interaction.user} tarafından **${team.teamName}** ekibine üye eklendi.`,
-                    fields: [
-                        { name: 'Eklenenler', value: result.success.join(', ').substring(0, 1024), inline: false }
-                    ]
-                });
-            }
-
-            let reply = '';
-            if (result.success.length > 0) reply += `${config.emojis.confirm} **Eklenenler:** ${result.success.join(', ')}\n`;
-            if (result.alreadyIn.length > 0) reply += `${config.emojis.info} **Zaten Ekipte:** ${result.alreadyIn.join(', ')}\n`;
-            if (result.failed.length > 0) reply += `${config.emojis.reject} **Başarısız:** ${result.failed.join(', ')}`;
-
-            await interaction.editReply({ content: reply || 'İşlem tamamlandı ancak sonuç yok.' });
-        }
-
-        // 8. İSİM ONAY SİSTEMİ BUTONLARI
-        else if (interaction.isButton() && (interaction.customId.startsWith('name_approve') || interaction.customId.startsWith('name_reject'))) {
-            const action = interaction.customId;
-
-            // ÖZEL DURUM: CUSTOM RED (MODAL)
-            // deferUpdate yaparsan modal gösteremezsin. O yüzden bunu en başa alıyoruz.
-            if (action === 'name_reject_custom') {
-                const modal = new ModalBuilder()
-                    .setCustomId('name_reject_custom_modal')
-                    .setTitle('Red Sebebi Belirtin');
-
-                const reasonInput = new TextInputBuilder()
-                    .setCustomId('reject_reason')
-                    .setLabel('Red Sebebi')
-                    .setStyle(TextInputStyle.Paragraph)
-                    .setRequired(true);
-
-                const row = new ActionRowBuilder().addComponents(reasonInput);
-                modal.addComponents(row);
-                await interaction.showModal(modal);
-                return;
-            }
-
+        for (const memberId of team.members) {
             try {
-                await interaction.deferUpdate();
-
-                // YETKİ KONTROLÜ
-                const staffRole = config.roles?.registerStaffRole || config.moderation?.whitelistRole; // Yedekli kontrol
-                if (staffRole) {
-                    if (!interaction.member.roles.cache.has(staffRole) && !interaction.member.permissions.has(PermissionsBitField.Flags.Administrator) && !hasMasterRole) {
-                        return interaction.followUp({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true });
+                const member = await interaction.guild.members.fetch(memberId).catch(() => null);
+                if (member) {
+                    const roleArray = Array.isArray(rolesToRemove) ? rolesToRemove : [rolesToRemove];
+                    for (const roleId of roleArray) {
+                        if (roleId && member.roles.cache.has(roleId)) await member.roles.remove(roleId);
                     }
-                }
+                    await member.roles.add(whitelistRole);
+                    success++;
+                } else fail++;
+            } catch { fail++; }
+        }
 
-                const message = interaction.message;
-                const embed = message.embeds[0];
+        // TEAM LOG: WHITELIST
+        Logger.log(interaction.guild, 'team', {
+            color: config.colors.success,
+            title: 'Ekip: Toplu Whitelist',
+            description: `**${team.teamName}** ekibi için toplu whitelist işlemi uygulandı.`,
+            fields: [
+                { name: 'Yönetici', value: `${interaction.user}`, inline: true },
+                { name: 'Sonuç', value: `Başarılı: ${success}, Başarısız: ${fail}`, inline: true }
+            ]
+        });
 
-                if (!embed || !embed.fields || embed.fields.length < 2) {
-                    return interaction.followUp({ content: `${config.emojis.reject} Embed verisi bozuk.`, ephemeral: true });
-                }
+        return interaction.editReply({ content: `${config.emojis.confirm} **${team.teamName.toUpperCase()}** - Toplu whitelist tamamlandı. Başarılı: ${success}, Başarısız: ${fail}` });
+    }
 
-                // Verileri çek
-                const userId = embed.fields[0].value;
-                // Field value genelde düz text ama bazen mention olabilir, temizleyelim
-                const cleanUserId = userId.replace(/[^0-9]/g, '');
-
-                const requestedName = embed.fields[1].value.replace(/`/g, '');
-
-                const footerText = embed.footer?.text || '';
-                const msgIdMatch = footerText.match(/MsgID:(\d+)/);
-                const originalMsgId = msgIdMatch ? msgIdMatch[1] : null;
-
-                const targetMember = await interaction.guild.members.fetch(cleanUserId).catch(() => null);
-
-                // Orijinal mesaja tepki ekleme fonksiyonu
-                const addReactionToOriginal = async (emoji) => {
-                    if (originalMsgId) {
-                        try {
-                            const originalMsg = await interaction.channel.messages.fetch(originalMsgId);
-                            if (originalMsg) await originalMsg.react(emoji);
-                        } catch (e) { }
-                    }
-                };
-
-                // --- ONAY ---
-                if (action === 'name_approve') {
-                    if (targetMember) {
-                        // 1. İsim Değiştir
-                        await targetMember.setNickname(requestedName).catch(err => console.error(`İsim değiştirme hatası: ${err.message}`));
-
-                        // 2. Rolleri Ayarla (Approved Ver, Kayıtsız Al)
-                        const approvedRole = config.roles?.approvedRole;
-                        const unregisteredRole = config.roles?.unregisteredRole;
-
-                        if (approvedRole && !targetMember.roles.cache.has(approvedRole)) {
-                            await targetMember.roles.add(approvedRole).catch(() => { });
-                        }
-                        if (unregisteredRole && targetMember.roles.cache.has(unregisteredRole)) {
-                            await targetMember.roles.remove(unregisteredRole).catch(() => { });
-                        }
-                    }
-
-                    await addReactionToOriginal(config.emojis.confirm);
-                    await message.delete();
-                    await interaction.channel.send(`${interaction.user} Tarafından **${requestedName}** İsmi Onaylandı. (<@${cleanUserId}>) ${config.emojis.confirm}`);
-
-                    // LOG
-                    Logger.log(interaction.guild, 'nameChange', {
-                        color: config.colors.success,
-                        title: 'İsim Onaylandı',
-                        description: `${interaction.user} tarafından <@${cleanUserId}> kullanıcısının ismi onaylandı.`,
-                        fields: [
-                            { name: 'Kullanıcı', value: `<@${cleanUserId}>`, inline: true },
-                            { name: 'Yeni İsim', value: `\`${requestedName}\``, inline: true }
-                        ]
-                    });
-                }
-
-                // --- RED (DİĞER SEBEPLER) ---
-                else if (action.startsWith('name_reject_')) {
-                    let reason = 'Belirtilmedi';
-                    if (action === 'name_reject_inappropriate') reason = 'Uygunsuz İsim';
-                    else if (action === 'name_reject_famous') reason = 'Ünlü İsmi';
-                    else if (action === 'name_reject_blacklist') reason = 'Blacklist İsim';
-
-                    await addReactionToOriginal(config.emojis.reject);
-                    await message.delete();
-                    await interaction.channel.send(`${interaction.user} Tarafından **İsminiz Reddedildi.** ${config.emojis.reject} \`Sebep: ${reason} - Lütfen Tekrar Deneyiniz.\`${config.emojis.cooldown}`);
-
-                    // LOG
-                    Logger.log(interaction.guild, 'nameChange', {
-                        color: config.colors.error,
-                        title: 'İsim Reddedildi',
-                        description: `${interaction.user} tarafından <@${cleanUserId}> kullanıcısının isim talebi reddedildi.`,
-                        fields: [
-                            { name: 'Kullanıcı', value: `<@${cleanUserId}>`, inline: true },
-                            { name: 'İstenen İsim', value: `\`${requestedName}\``, inline: true },
-                            { name: 'Sebep', value: reason, inline: true }
-                        ]
-                    });
-                }
-
-            } catch (error) {
-                console.error('İsim onaylama hatası:', error);
-                // Eğer hata olursa ve mesaj silinmemişse kullanıcıya bildir
-                if (!interaction.deferred) {
-                    await interaction.reply({ content: `${config.emojis.reject} İşlem sırasında bir hata oluştu.`, ephemeral: true });
-                }
+    // TOPLU BLACKLIST
+    if (action === 'blacklist' && parts[2] === 'all') {
+        if (config.moderation && config.moderation.blacklistStaffRole) {
+            const allowedRoles = Array.isArray(config.moderation.blacklistStaffRole)
+                ? config.moderation.blacklistStaffRole
+                : [config.moderation.blacklistStaffRole];
+            if (!allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId)) && !hasMasterRole) {
+                return interaction.editReply({ content: `${config.emojis.reject} Bu işlem için BlacklistStaffRole yetkiniz yok.` });
             }
         }
 
-        // B) Özel Sebep Modal Submit
-        else if (interaction.isModalSubmit() && interaction.customId === 'name_reject_custom_modal') {
-            const reason = interaction.fields.getTextInputValue('reject_reason');
-            const message = interaction.message;
-            const embed = message.embeds[0];
-            const userId = embed.fields[0].value;
-            // Field 1: İstediği İsim
-            const requestedName = embed.fields[1].value.replace(/`/g, '');
-            const targetUser = await interaction.guild.members.fetch(userId).catch(() => null);
+        let success = 0, fail = 0;
+        const blacklistRole = config.moderation.blacklistRole;
 
-            // Mesaj ID'sini Çek
-            const footerText = embed.footer?.text || '';
-            const msgIdMatch = footerText.match(/MsgID:(\d+)/);
-            const originalMsgId = msgIdMatch ? msgIdMatch[1] : null;
+        for (const memberId of team.members) {
+            try {
+                const member = await interaction.guild.members.fetch(memberId).catch(() => null);
+                if (member) {
+                    await member.roles.set([blacklistRole]);
+                    success++;
+                } else fail++;
+            } catch { fail++; }
+        }
 
-            // Reaction Ekle
+        // TEAM LOG: BLACKLIST
+        Logger.log(interaction.guild, 'team', {
+            color: config.colors.error,
+            title: 'Ekip: Toplu Blacklist',
+            description: `**${team.teamName}** ekibi için toplu blacklist işlemi uygulandı.`,
+            fields: [
+                { name: 'Yönetici', value: `${interaction.user}`, inline: true },
+                { name: 'Sonuç', value: `Başarılı: ${success}, Başarısız: ${fail}`, inline: true }
+            ]
+        });
+
+        return interaction.editReply({ content: `${config.emojis.glass} **${team.teamName.toUpperCase()}** - Toplu blacklist tamamlandı. Başarılı: ${success}, Başarısız: ${fail}` });
+    }
+
+    // PERM ÇEK
+    if (action === 'remove' && parts[2] === 'perm') {
+        let success = 0, fail = 0;
+        const permRoles = config.team.permRoles || [];
+        const unregisteredRole = config.roles.unregisteredRole;
+
+        for (const memberId of team.members) {
+            try {
+                const member = await interaction.guild.members.fetch(memberId).catch(() => null);
+                if (member) {
+                    for (const roleId of permRoles) {
+                        if (member.roles.cache.has(roleId)) await member.roles.remove(roleId);
+                    }
+                    if (team.roleId && member.roles.cache.has(team.roleId)) await member.roles.remove(team.roleId);
+                    if (unregisteredRole) {
+                        const unregArray = Array.isArray(unregisteredRole) ? unregisteredRole : [unregisteredRole];
+                        for (const ur of unregArray) await member.roles.add(ur);
+                    }
+                    success++;
+                } else fail++;
+            } catch { fail++; }
+        }
+
+        // TEAM LOG: PERM ÇEK
+        Logger.log(interaction.guild, 'team', {
+            color: config.colors.warning,
+            title: 'Ekip: Yetkiler Çekildi',
+            description: `**${team.teamName}** ekibinin yetkileri çekildi ve kayıtsıza atıldı.`,
+            fields: [
+                { name: 'Yönetici', value: `${interaction.user}`, inline: true },
+                { name: 'Sonuç', value: `Başarılı: ${success}, Başarısız: ${fail}`, inline: true }
+            ]
+        });
+
+        return interaction.editReply({ content: `${config.emojis.trash} **${team.teamName.toUpperCase()}** - Perm çekme tamamlandı. Başarılı: ${success}, Başarısız: ${fail}` });
+    }
+
+    // EKİBİ SİL
+    if (action === 'delete') {
+        try {
+            const isSameChannel = interaction.channelId === team.channelId;
+
+            const channel = interaction.guild.channels.cache.get(team.channelId);
+            if (channel) await channel.delete().catch(() => { });
+
+            const role = interaction.guild.roles.cache.get(team.roleId);
+            if (role) await role.delete().catch(() => { });
+
+            await Team.deleteOne({ _id: team._id });
+
+            // TEAM LOG: EKIP SILME
+            Logger.log(interaction.guild, 'team', {
+                color: config.colors.error,
+                fields: [
+                    { name: 'Silen Yönetici', value: `${interaction.user}`, inline: true }
+                ]
+            });
+            if (!isSameChannel) {
+                return interaction.editReply({ content: `${config.emojis.trash} **${team.teamName.toUpperCase()}** ekibi, odası ve rolü başarıyla silindi.` }).catch(() => { });
+            } else {
+                console.log(`[Ekip] ${team.teamName} silindi, kanal silindiği için cevap gönderilmedi.`);
+            }
+        } catch (error) {
+            console.error('Ekip silme hatası:', error);
+            try {
+                await interaction.editReply({ content: `${config.emojis.reject} Ekip silinirken bir hata oluştu.` });
+            } catch { /* İgnore if message is deleted */ }
+        }
+    }
+}
+
+// 7.5 TEAM ADD MEMBER MODAL SUBMIT
+else if (interaction.isModalSubmit() && interaction.customId.startsWith('team_add_member_modal_')) {
+    await interaction.deferReply();
+    const teamId = interaction.customId.replace('team_add_member_modal_', '');
+    const rawInput = interaction.fields.getTextInputValue('member_ids');
+
+    const team = await Team.findById(teamId);
+    if (!team) return interaction.editReply({ content: 'Ekip bulunamadı.' });
+
+    // ID'leri ayrıştır
+    const targetIds = rawInput.split(/[,\s]+/).filter(id => /^\d{17,19}$/.test(id));
+    if (targetIds.length === 0) return interaction.editReply({ content: 'Geçerli bir ID bulunamadı.' });
+
+    const result = { success: [], failed: [], alreadyIn: [] };
+    let changesMade = false;
+
+    for (const userId of targetIds) {
+        if (team.members.includes(userId)) {
+            result.alreadyIn.push(`<@${userId}>`);
+            continue;
+        }
+
+        try {
+            const member = await interaction.guild.members.fetch(userId).catch(() => null);
+            if (member) {
+                team.members.push(userId);
+                if (team.roleId) await member.roles.add(team.roleId).catch(() => { });
+                result.success.push(`<@${userId}>`);
+                changesMade = true;
+            } else {
+                result.failed.push(`ID: ${userId} (Sunucuda yok)`);
+            }
+        } catch (e) {
+            result.failed.push(`ID: ${userId} (Hata)`);
+        }
+    }
+
+    if (changesMade) await team.save();
+
+    // Log
+    if (result.success.length > 0) {
+        Logger.log(interaction.guild, 'team', {
+            color: config.colors.success,
+            title: 'Ekibe Üye Eklendi (Panel)',
+            description: `${interaction.user} tarafından **${team.teamName}** ekibine üye eklendi.`,
+            fields: [
+                { name: 'Eklenenler', value: result.success.join(', ').substring(0, 1024), inline: false }
+            ]
+        });
+    }
+
+    let reply = '';
+    if (result.success.length > 0) reply += `${config.emojis.confirm} **Eklenenler:** ${result.success.join(', ')}\n`;
+    if (result.alreadyIn.length > 0) reply += `${config.emojis.info} **Zaten Ekipte:** ${result.alreadyIn.join(', ')}\n`;
+    if (result.failed.length > 0) reply += `${config.emojis.reject} **Başarısız:** ${result.failed.join(', ')}`;
+
+    await interaction.editReply({ content: reply || 'İşlem tamamlandı ancak sonuç yok.' });
+}
+
+// 8. İSİM ONAY SİSTEMİ BUTONLARI
+else if (interaction.isButton() && (interaction.customId.startsWith('name_approve') || interaction.customId.startsWith('name_reject'))) {
+    const action = interaction.customId;
+
+    // ÖZEL DURUM: CUSTOM RED (MODAL)
+    // deferUpdate yaparsan modal gösteremezsin. O yüzden bunu en başa alıyoruz.
+    if (action === 'name_reject_custom') {
+        const modal = new ModalBuilder()
+            .setCustomId('name_reject_custom_modal')
+            .setTitle('Red Sebebi Belirtin');
+
+        const reasonInput = new TextInputBuilder()
+            .setCustomId('reject_reason')
+            .setLabel('Red Sebebi')
+            .setStyle(TextInputStyle.Paragraph)
+            .setRequired(true);
+
+        const row = new ActionRowBuilder().addComponents(reasonInput);
+        modal.addComponents(row);
+        await interaction.showModal(modal);
+        return;
+    }
+
+    try {
+        await interaction.deferUpdate();
+
+        // YETKİ KONTROLÜ
+        const staffRole = config.roles?.registerStaffRole || config.moderation?.whitelistRole; // Yedekli kontrol
+        if (staffRole) {
+            if (!interaction.member.roles.cache.has(staffRole) && !interaction.member.permissions.has(PermissionsBitField.Flags.Administrator) && !hasMasterRole) {
+                return interaction.followUp({ content: `${config.emojis.reject} Bu işlemi yapmak için yetkiniz yok.`, ephemeral: true });
+            }
+        }
+
+        const message = interaction.message;
+        const embed = message.embeds[0];
+
+        if (!embed || !embed.fields || embed.fields.length < 2) {
+            return interaction.followUp({ content: `${config.emojis.reject} Embed verisi bozuk.`, ephemeral: true });
+        }
+
+        // Verileri çek
+        const userId = embed.fields[0].value;
+        // Field value genelde düz text ama bazen mention olabilir, temizleyelim
+        const cleanUserId = userId.replace(/[^0-9]/g, '');
+
+        const requestedName = embed.fields[1].value.replace(/`/g, '');
+
+        const footerText = embed.footer?.text || '';
+        const msgIdMatch = footerText.match(/MsgID:(\d+)/);
+        const originalMsgId = msgIdMatch ? msgIdMatch[1] : null;
+
+        const targetMember = await interaction.guild.members.fetch(cleanUserId).catch(() => null);
+
+        // Orijinal mesaja tepki ekleme fonksiyonu
+        const addReactionToOriginal = async (emoji) => {
             if (originalMsgId) {
                 try {
                     const originalMsg = await interaction.channel.messages.fetch(originalMsgId);
-                    if (originalMsg) await originalMsg.react(config.emojis.reject);
+                    if (originalMsg) await originalMsg.react(emoji);
                 } catch (e) { }
             }
+        };
 
-            const replyMessage = `${interaction.user} Tarafından **İsminiz Reddedildi.** ${config.emojis.reject} \`Sebep: ${reason} - Lütfen Tekrar Deneyiniz. ${config.emojis.cooldown}\``;
+        // --- ONAY ---
+        if (action === 'name_approve') {
+            if (targetMember) {
+                // 1. İsim Değiştir
+                await targetMember.setNickname(requestedName).catch(err => console.error(`İsim değiştirme hatası: ${err.message}`));
 
-            // Embed Mesajını SİL
-            try {
-                await interaction.message.delete(); // Modal'dan gelen message referansını siler
-            } catch (err) {
-                // Modal reply'i beklendiği için, eğer silersek reply atamayız. 
-                // Ancak update veya reply yapmak zorundayız.
-                // interaction.message.delete() modal contextinde çalışmayabilir veya hata verebilir, 
-                // çünkü Discord modal submit sonrası bir cevap bekler.
-                // En temizi: interaction.update({ content: '...', components: [], embeds: [] }) diyip sonra silmek veya deferUpdate.
+                // 2. Rolleri Ayarla (Approved Ver, Kayıtsız Al)
+                const approvedRole = config.roles?.approvedRole;
+                const unregisteredRole = config.roles?.unregisteredRole;
+
+                if (approvedRole && !targetMember.roles.cache.has(approvedRole)) {
+                    await targetMember.roles.add(approvedRole).catch(() => { });
+                }
+                if (unregisteredRole && targetMember.roles.cache.has(unregisteredRole)) {
+                    await targetMember.roles.remove(unregisteredRole).catch(() => { });
+                }
             }
 
-            // Modal submit sonrası interaction'ı sonlandırmamız lazım.
-            // Mesajı sildiğimiz için `deferUpdate` veya `update` kullanamayabiliriz eğer mesaj yoksa.
-            // Ama flow gereği: Botun attığı embed silinecek.
-            // Şöyle yapalım: önce replyMessage'ı atalım, sonra orijinal mesajı silelim (veya tam tersi).
+            await addReactionToOriginal(config.emojis.confirm);
+            await message.delete();
+            await interaction.channel.send(`${interaction.user} Tarafından **${requestedName}** İsmi Onaylandı. (<@${cleanUserId}>) ${config.emojis.confirm}`);
 
-            // NOT: Modal submit'te interaction.message o butona basılan mesajdır.
+            // LOG
+            Logger.log(interaction.guild, 'nameChange', {
+                color: config.colors.success,
+                title: 'İsim Onaylandı',
+                description: `${interaction.user} tarafından <@${cleanUserId}> kullanıcısının ismi onaylandı.`,
+                fields: [
+                    { name: 'Kullanıcı', value: `<@${cleanUserId}>`, inline: true },
+                    { name: 'Yeni İsim', value: `\`${requestedName}\``, inline: true }
+                ]
+            });
+        }
 
-            await interaction.deferUpdate(); // İşlemi onayla ama bir şey yapma
-            await message.delete().catch(() => { }); // Mesajı sil
-            await interaction.channel.send({ content: replyMessage }); // Yeni mesajı at
+        // --- RED (DİĞER SEBEPLER) ---
+        else if (action.startsWith('name_reject_')) {
+            let reason = 'Belirtilmedi';
+            if (action === 'name_reject_inappropriate') reason = 'Uygunsuz İsim';
+            else if (action === 'name_reject_famous') reason = 'Ünlü İsmi';
+            else if (action === 'name_reject_blacklist') reason = 'Blacklist İsim';
 
-            // LOG: İSİM ONAY RED (ÖZEL SEBEP)
+            await addReactionToOriginal(config.emojis.reject);
+            await message.delete();
+            await interaction.channel.send(`${interaction.user} Tarafından **İsminiz Reddedildi.** ${config.emojis.reject} \`Sebep: ${reason} - Lütfen Tekrar Deneyiniz.\`${config.emojis.cooldown}`);
+
+            // LOG
             Logger.log(interaction.guild, 'nameChange', {
                 color: config.colors.error,
                 title: 'İsim Reddedildi',
-                description: `${interaction.user} tarafından <@${userId}> kullanıcısının isim talebi reddedildi.`,
+                description: `${interaction.user} tarafından <@${cleanUserId}> kullanıcısının isim talebi reddedildi.`,
                 fields: [
-                    { name: 'Kullanıcı', value: `<@${userId}>`, inline: true },
+                    { name: 'Kullanıcı', value: `<@${cleanUserId}>`, inline: true },
                     { name: 'İstenen İsim', value: `\`${requestedName}\``, inline: true },
                     { name: 'Sebep', value: reason, inline: true }
                 ]
             });
         }
 
+    } catch (error) {
+        console.error('İsim onaylama hatası:', error);
+        // Eğer hata olursa ve mesaj silinmemişse kullanıcıya bildir
+        if (!interaction.deferred) {
+            await interaction.reply({ content: `${config.emojis.reject} İşlem sırasında bir hata oluştu.`, ephemeral: true });
+        }
+    }
+}
 
-        // 9. ÇEKİLİŞ (GIVEAWAY) BUTON HANDLER
-        else if (interaction.isButton() && interaction.customId.startsWith('giveaway_join_')) {
-            const giveawayId = interaction.customId.replace('giveaway_join_', '');
+// B) Özel Sebep Modal Submit
+else if (interaction.isModalSubmit() && interaction.customId === 'name_reject_custom_modal') {
+    const reason = interaction.fields.getTextInputValue('reject_reason');
+    const message = interaction.message;
+    const embed = message.embeds[0];
+    const userId = embed.fields[0].value;
+    // Field 1: İstediği İsim
+    const requestedName = embed.fields[1].value.replace(/`/g, '');
+    const targetUser = await interaction.guild.members.fetch(userId).catch(() => null);
 
-            try {
-                const giveaway = await Giveaway.findOne({ messageId: giveawayId });
-                if (!giveaway) {
-                    return interaction.reply({ content: `${config.emojis.error} Bu çekiliş bulunamadı veya silinmiş.`, ephemeral: true });
-                }
+    // Mesaj ID'sini Çek
+    const footerText = embed.footer?.text || '';
+    const msgIdMatch = footerText.match(/MsgID:(\d+)/);
+    const originalMsgId = msgIdMatch ? msgIdMatch[1] : null;
 
-                if (giveaway.ended) {
-                    return interaction.reply({ content: `${config.emojis.warning} Bu çekiliş sona ermiş.`, ephemeral: true });
-                }
+    // Reaction Ekle
+    if (originalMsgId) {
+        try {
+            const originalMsg = await interaction.channel.messages.fetch(originalMsgId);
+            if (originalMsg) await originalMsg.react(config.emojis.reject);
+        } catch (e) { }
+    }
 
-                if (giveaway.participants.includes(interaction.user.id)) {
-                    // Kullanıcı zaten katılmış, çıkmak ister mi?
-                    giveaway.participants = giveaway.participants.filter(id => id !== interaction.user.id);
-                    await giveaway.save();
-                    return interaction.reply({ content: `${config.emojis.info} Çekilişten ayrıldınız.`, ephemeral: true });
-                } else {
-                    giveaway.participants.push(interaction.user.id);
-                    await giveaway.save();
-                    return interaction.reply({ content: `${config.emojis.confirm} Çekilişe başarıyla katıldınız! (${giveaway.prize})`, ephemeral: true });
-                }
+    const replyMessage = `${interaction.user} Tarafından **İsminiz Reddedildi.** ${config.emojis.reject} \`Sebep: ${reason} - Lütfen Tekrar Deneyiniz. ${config.emojis.cooldown}\``;
 
-                // Opsiyonel: Katılımcı sayısını butonda güncellemek istersek buradan mesajı editleriz.
-                // Ancak rate limit yememek için bunu her tıklamada yapmamak daha iyi.
+    // Embed Mesajını SİL
+    try {
+        await interaction.message.delete(); // Modal'dan gelen message referansını siler
+    } catch (err) {
+        // Modal reply'i beklendiği için, eğer silersek reply atamayız. 
+        // Ancak update veya reply yapmak zorundayız.
+        // interaction.message.delete() modal contextinde çalışmayabilir veya hata verebilir, 
+        // çünkü Discord modal submit sonrası bir cevap bekler.
+        // En temizi: interaction.update({ content: '...', components: [], embeds: [] }) diyip sonra silmek veya deferUpdate.
+    }
 
-            } catch (error) {
-                console.error('Giveaway Join Error:', error);
-                interaction.reply({ content: 'Bir hata oluştu.', ephemeral: true });
+    // Modal submit sonrası interaction'ı sonlandırmamız lazım.
+    // Mesajı sildiğimiz için `deferUpdate` veya `update` kullanamayabiliriz eğer mesaj yoksa.
+    // Ama flow gereği: Botun attığı embed silinecek.
+    // Şöyle yapalım: önce replyMessage'ı atalım, sonra orijinal mesajı silelim (veya tam tersi).
+
+    // NOT: Modal submit'te interaction.message o butona basılan mesajdır.
+
+    await interaction.deferUpdate(); // İşlemi onayla ama bir şey yapma
+    await message.delete().catch(() => { }); // Mesajı sil
+    await interaction.channel.send({ content: replyMessage }); // Yeni mesajı at
+
+    // LOG: İSİM ONAY RED (ÖZEL SEBEP)
+    Logger.log(interaction.guild, 'nameChange', {
+        color: config.colors.error,
+        title: 'İsim Reddedildi',
+        description: `${interaction.user} tarafından <@${userId}> kullanıcısının isim talebi reddedildi.`,
+        fields: [
+            { name: 'Kullanıcı', value: `<@${userId}>`, inline: true },
+            { name: 'İstenen İsim', value: `\`${requestedName}\``, inline: true },
+            { name: 'Sebep', value: reason, inline: true }
+        ]
+    });
+}
+
+
+// 9. ÇEKİLİŞ (GIVEAWAY) BUTON HANDLER
+else if (interaction.isButton() && interaction.customId.startsWith('giveaway_join_')) {
+    const giveawayId = interaction.customId.replace('giveaway_join_', '');
+
+    try {
+        const giveaway = await Giveaway.findOne({ messageId: giveawayId });
+        if (!giveaway) {
+            return interaction.reply({ content: `${config.emojis.error} Bu çekiliş bulunamadı veya silinmiş.`, ephemeral: true });
+        }
+
+        if (giveaway.ended) {
+            return interaction.reply({ content: `${config.emojis.warning} Bu çekiliş sona ermiş.`, ephemeral: true });
+        }
+
+        if (giveaway.participants.includes(interaction.user.id)) {
+            // Kullanıcı zaten katılmış, çıkmak ister mi?
+            giveaway.participants = giveaway.participants.filter(id => id !== interaction.user.id);
+            await giveaway.save();
+            return interaction.reply({ content: `${config.emojis.info} Çekilişten ayrıldınız.`, ephemeral: true });
+        } else {
+            giveaway.participants.push(interaction.user.id);
+            await giveaway.save();
+            return interaction.reply({ content: `${config.emojis.confirm} Çekilişe başarıyla katıldınız! (${giveaway.prize})`, ephemeral: true });
+        }
+
+        // Opsiyonel: Katılımcı sayısını butonda güncellemek istersek buradan mesajı editleriz.
+        // Ancak rate limit yememek için bunu her tıklamada yapmamak daha iyi.
+
+    } catch (error) {
+        console.error('Giveaway Join Error:', error);
+        interaction.reply({ content: 'Bir hata oluştu.', ephemeral: true });
+    }
+}
+
+// 10. ÇEKİLİŞ (GIVEAWAY) MODAL HANDLERS
+// Giveaway Start
+else if (interaction.isModalSubmit() && interaction.customId === 'giveaway_start_modal') {
+    const prize = interaction.fields.getTextInputValue('prize');
+    const durationRaw = interaction.fields.getTextInputValue('duration');
+    const winnersRaw = interaction.fields.getTextInputValue('winners');
+
+    const duration = ms(durationRaw);
+    const winnerCount = parseInt(winnersRaw);
+
+    if (!duration || isNaN(duration)) {
+        return interaction.reply({ content: `${config.emojis.reject} Geçersiz süre formatı! (Örn: 1h, 1d, 30m)`, ephemeral: true });
+    }
+    if (isNaN(winnerCount) || winnerCount < 1) {
+        return interaction.reply({ content: `${config.emojis.reject} Kazanan sayısı en az 1 olmalıdır.`, ephemeral: true });
+    }
+
+    try {
+        const endAt = Date.now() + duration;
+
+        const embed = new EmbedBuilder()
+            .setTitle(`${config.emojis.gift} Çekiliş: ${prize}`)
+            .setDescription(`Katılmak için aşağıdaki butona tıkla!\n\n${config.emojis.time || '⏰'} Süre: <t:${Math.floor(endAt / 1000)}:R>\n${config.emojis.member || '👥'} Kazanan Sayısı: ${winnerCount}\n${config.emojis.moderator || '👑'} Başlatan: ${interaction.user}`)
+            .setColor(config.colors.primary || '#5865F2')
+            .setFooter({ text: `Bitiş: ${new Date(endAt).toLocaleString()}` })
+            .setTimestamp(endAt);
+
+        const joinButton = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+                .setCustomId('giveaway_join_temp') // Mesaj atıldıktan sonra ID ile güncelleyeceğiz
+                .setLabel('Çekilişe Katıl')
+                .setStyle(ButtonStyle.Success)
+                .setEmoji('🎉')
+        );
+
+        const message = await interaction.channel.send({ embeds: [embed], components: [joinButton] });
+
+        // Veritabanına Kaydet
+        const newGiveaway = new Giveaway({
+            guildId: interaction.guild.id,
+            channelId: interaction.channel.id,
+            messageId: message.id,
+            hostId: interaction.user.id,
+            prize: prize,
+            winnerCount: winnerCount,
+            endAt: new Date(endAt),
+            ended: false,
+            participants: []
+        });
+
+        await newGiveaway.save();
+
+        // Butonun Custom ID'sini güncelle (Mesaj ID'sini içerir)
+        const updatedRow = new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+                .setCustomId(`giveaway_join_${message.id}`)
+                .setLabel('Çekilişe Katıl')
+                .setStyle(ButtonStyle.Success)
+                .setEmoji('🎉')
+        );
+
+        await message.edit({ components: [updatedRow] });
+
+        // Loop/Timer Sistemi için Not:
+        // Şu an sadece veritabanına kaydettik. Botun restart olması durumunda bile süresi bitenleri kontrol edecek
+        // bir mekanizmaya ihtiyaç var (örn: ready.js içinde setInterval).
+        // Ancak "modal hatası" çözümü için bu yeterli, başlattık ve veri oluştu.
+
+        await interaction.reply({ content: `${config.emojis.confirm} Çekiliş başarıyla başlatıldı!`, ephemeral: true });
+
+    } catch (error) {
+        console.error('Giveaway Start Error:', error);
+        await interaction.reply({ content: 'Çekiliş başlatılırken bir hata oluştu.', ephemeral: true });
+    }
+}
+
+// Giveaway End
+else if (interaction.isModalSubmit() && interaction.customId === 'giveaway_end_modal') {
+    const messageId = interaction.fields.getTextInputValue('message_id');
+    // ... (End logic here similar to start but finding and finishing)
+    try {
+        const giveaway = await Giveaway.findOne({ messageId: messageId });
+        if (!giveaway) return interaction.reply({ content: 'Çekiliş bulunamadı.', ephemeral: true });
+        if (giveaway.ended) return interaction.reply({ content: 'Çekiliş zaten bitmiş.', ephemeral: true });
+
+        // Bitiş Fonksiyonunu Çağır (Burada inline yazıyorum)
+        // Kazananları seç
+        const participants = giveaway.participants;
+        const winnerCount = giveaway.winnerCount;
+        const winners = [];
+
+        if (participants.length > 0) {
+            for (let i = 0; i < winnerCount; i++) {
+                if (participants.length === 0) break;
+                const randomIndex = Math.floor(Math.random() * participants.length);
+                winners.push(participants[randomIndex]);
+                participants.splice(randomIndex, 1); // Aynı kişi iki kere çıkmasın
             }
         }
 
-        // 10. ÇEKİLİŞ (GIVEAWAY) MODAL HANDLERS
-        // Giveaway Start
-        else if (interaction.isModalSubmit() && interaction.customId === 'giveaway_start_modal') {
-            const prize = interaction.fields.getTextInputValue('prize');
-            const durationRaw = interaction.fields.getTextInputValue('duration');
-            const winnersRaw = interaction.fields.getTextInputValue('winners');
+        giveaway.ended = true;
+        giveaway.winners = winners;
+        giveaway.endAt = Date.now(); // Erken bitirildiği için
+        await giveaway.save();
 
-            const duration = ms(durationRaw);
-            const winnerCount = parseInt(winnersRaw);
+        // Mesajı Güncelle
+        try {
+            const channel = await interaction.guild.channels.fetch(giveaway.channelId);
+            const message = await channel.messages.fetch(giveaway.messageId);
 
-            if (!duration || isNaN(duration)) {
-                return interaction.reply({ content: `${config.emojis.reject} Geçersiz süre formatı! (Örn: 1h, 1d, 30m)`, ephemeral: true });
+            const embed = EmbedBuilder.from(message.embeds[0]);
+            embed.setTitle(`${config.emojis.gift} Çekiliş Sona Erdi: ${giveaway.prize}`);
+            embed.setColor('#36393F'); // Gri
+
+            let description = `**Kazananlar:**\n`;
+            if (winners.length > 0) {
+                description += winners.map(w => `<@${w}>`).join(', ');
+            } else {
+                description += 'Katılım yetersiz olduğu için kazanan yok.';
             }
-            if (isNaN(winnerCount) || winnerCount < 1) {
-                return interaction.reply({ content: `${config.emojis.reject} Kazanan sayısı en az 1 olmalıdır.`, ephemeral: true });
+            description += `\n\n${config.emojis.moderator} Bitiren: ${interaction.user}`;
+
+            embed.setDescription(description);
+
+            // Butonu disabled yap
+            const row = new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setCustomId('giveaway_ended')
+                    .setLabel('Sona Erdi')
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(true)
+                    .setEmoji('🏁')
+            );
+
+            await message.edit({ embeds: [embed], components: [row] });
+
+            if (winners.length > 0) {
+                await channel.send(`${config.emojis.gift} Tebrikler ${winners.map(w => `<@${w}>`).join(', ')}! **${giveaway.prize}** kazandınız!`);
             }
 
-            try {
-                const endAt = Date.now() + duration;
+        } catch (e) { console.error('Giveaway Message Edit Error:', e); }
 
-                const embed = new EmbedBuilder()
-                    .setTitle(`${config.emojis.gift} Çekiliş: ${prize}`)
-                    .setDescription(`Katılmak için aşağıdaki butona tıkla!\n\n${config.emojis.time || '⏰'} Süre: <t:${Math.floor(endAt / 1000)}:R>\n${config.emojis.member || '👥'} Kazanan Sayısı: ${winnerCount}\n${config.emojis.moderator || '👑'} Başlatan: ${interaction.user}`)
-                    .setColor(config.colors.primary || '#5865F2')
-                    .setFooter({ text: `Bitiş: ${new Date(endAt).toLocaleString()}` })
-                    .setTimestamp(endAt);
+        await interaction.reply({ content: 'Çekiliş başarıyla sonlandırıldı.', ephemeral: true });
 
-                const joinButton = new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId('giveaway_join_temp') // Mesaj atıldıktan sonra ID ile güncelleyeceğiz
-                        .setLabel('Çekilişe Katıl')
-                        .setStyle(ButtonStyle.Success)
-                        .setEmoji('🎉')
-                );
+    } catch (error) {
+        console.error('Giveaway End Error:', error);
+        interaction.reply({ content: 'Hata oluştu.', ephemeral: true });
+    }
+}
 
-                const message = await interaction.channel.send({ embeds: [embed], components: [joinButton] });
+// Giveaway Reroll
+else if (interaction.isModalSubmit() && interaction.customId === 'giveaway_reroll_modal') {
+    const messageId = interaction.fields.getTextInputValue('message_id');
+    try {
+        const giveaway = await Giveaway.findOne({ messageId: messageId });
+        if (!giveaway || !giveaway.ended) return interaction.reply({ content: 'Geçersiz veya bitmemiş çekiliş ID.', ephemeral: true });
 
-                // Veritabanına Kaydet
-                const newGiveaway = new Giveaway({
-                    guildId: interaction.guild.id,
-                    channelId: interaction.channel.id,
-                    messageId: message.id,
-                    hostId: interaction.user.id,
-                    prize: prize,
-                    winnerCount: winnerCount,
-                    endAt: new Date(endAt),
-                    ended: false,
-                    participants: []
-                });
+        if (giveaway.participants.length === 0) return interaction.reply({ content: 'Katılımcı olmadığı için reroll yapılamaz.', ephemeral: true });
 
-                await newGiveaway.save();
+        const randomIndex = Math.floor(Math.random() * giveaway.participants.length);
+        const newWinner = giveaway.participants[randomIndex];
 
-                // Butonun Custom ID'sini güncelle (Mesaj ID'sini içerir)
-                const updatedRow = new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId(`giveaway_join_${message.id}`)
-                        .setLabel('Çekilişe Katıl')
-                        .setStyle(ButtonStyle.Success)
-                        .setEmoji('🎉')
-                );
+        await interaction.channel.send(`🎉 Yeni Kazanan: <@${newWinner}>! (**${giveaway.prize}**)`);
+        await interaction.reply({ content: 'Reroll yapıldı.', ephemeral: true });
 
-                await message.edit({ components: [updatedRow] });
-
-                // Loop/Timer Sistemi için Not:
-                // Şu an sadece veritabanına kaydettik. Botun restart olması durumunda bile süresi bitenleri kontrol edecek
-                // bir mekanizmaya ihtiyaç var (örn: ready.js içinde setInterval).
-                // Ancak "modal hatası" çözümü için bu yeterli, başlattık ve veri oluştu.
-
-                await interaction.reply({ content: `${config.emojis.confirm} Çekiliş başarıyla başlatıldı!`, ephemeral: true });
-
-            } catch (error) {
-                console.error('Giveaway Start Error:', error);
-                await interaction.reply({ content: 'Çekiliş başlatılırken bir hata oluştu.', ephemeral: true });
-            }
-        }
-
-        // Giveaway End
-        else if (interaction.isModalSubmit() && interaction.customId === 'giveaway_end_modal') {
-            const messageId = interaction.fields.getTextInputValue('message_id');
-            // ... (End logic here similar to start but finding and finishing)
-            try {
-                const giveaway = await Giveaway.findOne({ messageId: messageId });
-                if (!giveaway) return interaction.reply({ content: 'Çekiliş bulunamadı.', ephemeral: true });
-                if (giveaway.ended) return interaction.reply({ content: 'Çekiliş zaten bitmiş.', ephemeral: true });
-
-                // Bitiş Fonksiyonunu Çağır (Burada inline yazıyorum)
-                // Kazananları seç
-                const participants = giveaway.participants;
-                const winnerCount = giveaway.winnerCount;
-                const winners = [];
-
-                if (participants.length > 0) {
-                    for (let i = 0; i < winnerCount; i++) {
-                        if (participants.length === 0) break;
-                        const randomIndex = Math.floor(Math.random() * participants.length);
-                        winners.push(participants[randomIndex]);
-                        participants.splice(randomIndex, 1); // Aynı kişi iki kere çıkmasın
-                    }
-                }
-
-                giveaway.ended = true;
-                giveaway.winners = winners;
-                giveaway.endAt = Date.now(); // Erken bitirildiği için
-                await giveaway.save();
-
-                // Mesajı Güncelle
-                try {
-                    const channel = await interaction.guild.channels.fetch(giveaway.channelId);
-                    const message = await channel.messages.fetch(giveaway.messageId);
-
-                    const embed = EmbedBuilder.from(message.embeds[0]);
-                    embed.setTitle(`${config.emojis.gift} Çekiliş Sona Erdi: ${giveaway.prize}`);
-                    embed.setColor('#36393F'); // Gri
-
-                    let description = `**Kazananlar:**\n`;
-                    if (winners.length > 0) {
-                        description += winners.map(w => `<@${w}>`).join(', ');
-                    } else {
-                        description += 'Katılım yetersiz olduğu için kazanan yok.';
-                    }
-                    description += `\n\n${config.emojis.moderator} Bitiren: ${interaction.user}`;
-
-                    embed.setDescription(description);
-
-                    // Butonu disabled yap
-                    const row = new ActionRowBuilder().addComponents(
-                        new ButtonBuilder()
-                            .setCustomId('giveaway_ended')
-                            .setLabel('Sona Erdi')
-                            .setStyle(ButtonStyle.Secondary)
-                            .setDisabled(true)
-                            .setEmoji('🏁')
-                    );
-
-                    await message.edit({ embeds: [embed], components: [row] });
-
-                    if (winners.length > 0) {
-                        await channel.send(`${config.emojis.gift} Tebrikler ${winners.map(w => `<@${w}>`).join(', ')}! **${giveaway.prize}** kazandınız!`);
-                    }
-
-                } catch (e) { console.error('Giveaway Message Edit Error:', e); }
-
-                await interaction.reply({ content: 'Çekiliş başarıyla sonlandırıldı.', ephemeral: true });
-
-            } catch (error) {
-                console.error('Giveaway End Error:', error);
-                interaction.reply({ content: 'Hata oluştu.', ephemeral: true });
-            }
-        }
-
-        // Giveaway Reroll
-        else if (interaction.isModalSubmit() && interaction.customId === 'giveaway_reroll_modal') {
-            const messageId = interaction.fields.getTextInputValue('message_id');
-            try {
-                const giveaway = await Giveaway.findOne({ messageId: messageId });
-                if (!giveaway || !giveaway.ended) return interaction.reply({ content: 'Geçersiz veya bitmemiş çekiliş ID.', ephemeral: true });
-
-                if (giveaway.participants.length === 0) return interaction.reply({ content: 'Katılımcı olmadığı için reroll yapılamaz.', ephemeral: true });
-
-                const randomIndex = Math.floor(Math.random() * giveaway.participants.length);
-                const newWinner = giveaway.participants[randomIndex];
-
-                await interaction.channel.send(`🎉 Yeni Kazanan: <@${newWinner}>! (**${giveaway.prize}**)`);
-                await interaction.reply({ content: 'Reroll yapıldı.', ephemeral: true });
-
-            } catch (error) {
-                interaction.reply({ content: 'Hata oluştu.', ephemeral: true });
-            }
-        }
+    } catch (error) {
+        interaction.reply({ content: 'Hata oluştu.', ephemeral: true });
+    }
+}
     }
 };
