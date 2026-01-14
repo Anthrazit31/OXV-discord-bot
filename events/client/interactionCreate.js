@@ -368,13 +368,27 @@ module.exports = {
 
                 const menuRow = new ActionRowBuilder().addComponents(actionMenu);
 
+                // Config'den mesaj içeriğini al ve placeholderları değiştir
+                let contentRaw = isDonate
+                    ? (config.ticket.contents?.donate || '<@&{staffRoleID}> | {user}')
+                    : (config.ticket.contents?.default || '<@&{staffRoleID}> | {user}');
+
+                const contentMsg = contentRaw
+                    .replace('{staffRoleID}', staffRoleID)
+                    .replace('{user}', user);
+
                 await channel.send({
-                    content: `<@&${staffRoleID}> | ${user}`,
+                    content: contentMsg,
                     embeds: [mainEmbed],
                     components: [statusRow, menuRow]
                 });
 
-                await interaction.editReply({ content: `Destek talebiniz oluşturuldu: ${channel}` });
+                // Ephemeral Reply Message
+                const replyPrefix = isDonate
+                    ? (config.ticket.replies?.donate || 'Donate talebiniz oluşturuldu:')
+                    : (config.ticket.replies?.default || 'Destek talebiniz oluşturuldu:');
+
+                await interaction.editReply({ content: `${replyPrefix} ${channel}` });
 
                 // Mesaj contentini güncellemek istemiyoruz, sadece reply
                 // Ancak interaction.message (dropdown'ın olduğu mesaj) update edilmeli mi? Hayır, resetlemesine gerek yok.

@@ -59,7 +59,15 @@ module.exports = {
         },
         descriptions: {
             default: 'Ticketınız başarıyla açılmıştır, yetkili ekibimiz en kısa sürede sizinle ilgilenecektir. Bu süre zarfında sabırla bekleyiniz.',
-            donate: 'Donate talebiniz oluşturulmuştur. Lütfen satın almak istediğiniz ürünü iletiniz, sorunuz var ise bu alana gönderiniz. Yetkili ekibimiz en kısa sürede dönüş yapacaktır.'
+            donate: 'Donate talebiniz oluşturulmuştur. Lütfen satın almak istediğiniz ürünü yetkililer size cevap vermeden iletiniz, sorunuz var ise bu alana gönderiniz. Yetkili ekibimiz en kısa sürede dönüş yapacaktır.'
+        },
+        contents: {
+            default: '<@&{staffRoleID}> | {user}',
+            donate: '<@754128311612997712> , <@795622450490507294> | {user}'
+        },
+        replies: {
+            default: 'Destek talebiniz oluşturuldu:',
+            donate: 'Donate talebiniz oluşturuldu:'
         },
         // Kategori İsimleri (Menüde görünen)
         categories: {
