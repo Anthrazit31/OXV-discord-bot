@@ -4,6 +4,8 @@ require('moment-duration-format');
 moment.locale('tr');
 const axios = require('axios');
 
+const sharp = require('sharp');
+
 // Image to Base64 Function
 const getImageBase64 = async (url) => {
     try {
@@ -11,10 +13,15 @@ const getImageBase64 = async (url) => {
             responseType: 'arraybuffer',
             headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36' }
         });
-        const buffer = Buffer.from(response.data, 'binary');
+
+        // Resize and compress image
+        const buffer = await sharp(response.data)
+            .resize({ width: 500, height: 500, fit: 'inside' }) // Max 500px dimension
+            .jpeg({ quality: 60 }) // Convert to JPEG with 60% quality
+            .toBuffer();
+
         const base64 = buffer.toString('base64');
-        const contentType = response.headers['content-type'] || 'image/png';
-        return `data:${contentType};base64,${base64}`;
+        return `data:image/jpeg;base64,${base64}`;
     } catch (error) {
         console.error(`Görsel indirme hatası (${url}):`, error.message);
         return url; // Fallback to URL
