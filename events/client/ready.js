@@ -53,6 +53,7 @@ module.exports = {
 // --- Helper Functions ---
 
 async function connectToVoice(client) {
+    console.log('[DEBUG] connectToVoice fonksiyonu çağrıldı ve çalışıyor.');
     if (config.voice && config.voice.voice247) {
         try {
             // Cache yerine fetch kullanıp kanalı garanti bulalım

@@ -1,6 +1,7 @@
-const { SlashCommandBuilder, EmbedBuilder, PermissionsBitField } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, PermissionsBitField, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, ComponentType } = require('discord.js');
 const Ticket = require('../../models/ticket');
 const config = require('../../config');
+const StatsManager = require('../../utils/statsManager'); // StatsManager eklendi
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -11,20 +12,25 @@ module.exports = {
         try {
             await interaction.deferReply();
 
-            // Veritabanından tüm ticketları çek
-            const stats = await Ticket.aggregate([
-                { $match: { claimedBy: { $exists: true, $ne: null } } },
-                { $group: { _id: "$claimedBy", count: { $sum: 1 } } },
-                { $sort: { count: -1 } }
-                // Limit kaldırıldı, tümünü çekiyoruz
-            ]);
+            // YETKİ KONTROLÜ
+            if (config.ticket.staffRoleId) {
+                const allowedRoles = Array.isArray(config.ticket.staffRoleId) ? config.ticket.staffRoleId : [config.ticket.staffRoleId];
+                const hasPermission = allowedRoles.some(roleId => interaction.member.roles.cache.has(roleId)) ||
+                    interaction.member.permissions.has(PermissionsBitField.Flags.Administrator);
+
+                if (!hasPermission) {
+                    return interaction.editReply({ content: 'Bu komutu kullanmak için yetkiniz yok.' });
+                }
+            }
+
+            // StatsManager'dan verileri çek (DB yerine JSON)
+            const stats = StatsManager.getTicketLeaderboard();
 
             if (stats.length === 0) {
                 return interaction.editReply({ content: 'Henüz herhangi bir ticket devralınmamış.' });
             }
 
             const { generateStatsImage } = require('../../utils/statsImageGenerator');
-            const { ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, ComponentType } = require('discord.js');
 
             const ITEMS_PER_PAGE = 10;
             let currentPage = 1;
@@ -57,7 +63,8 @@ module.exports = {
 
             // Initial Render
             const currentData = getPageData(currentPage);
-            const imageBuffer = await generateStatsImage(currentData, currentPage, interaction.client);
+            // generateStatsImage artık title ve countLabel parametreleri alıyor
+            const imageBuffer = await generateStatsImage(currentData, currentPage, interaction.client, 'EN FAZLA TICKETLA İLGİLENEN KULLANICILAR', 'claim');
             const attachment = new AttachmentBuilder(imageBuffer, { name: 'stats.png' });
 
             const message = await interaction.editReply({
@@ -86,7 +93,7 @@ module.exports = {
                     await i.deferUpdate();
 
                     const newData = getPageData(currentPage);
-                    const newImage = await generateStatsImage(newData, currentPage, interaction.client);
+                    const newImage = await generateStatsImage(newData, currentPage, interaction.client, 'EN FAZLA TICKETLA İLGİLENEN KULLANICILAR', 'claim');
                     const newAttachment = new AttachmentBuilder(newImage, { name: 'stats.png' });
 
                     await interaction.editReply({
