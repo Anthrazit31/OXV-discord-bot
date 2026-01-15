@@ -75,8 +75,13 @@ module.exports = {
                 } catch (e) { console.error('Command Log Error:', e); }
             } catch (error) {
                 console.error(error);
-                if (!interaction.replied && !interaction.deferred)
-                    await interaction.reply({ content: 'Komut çalıştırılırken bir hata oluştu!', ephemeral: true });
+                if (error.code === 10062 || error.code === 40060) return; // Ignore unknown/already ack interactions
+
+                if (!interaction.replied && !interaction.deferred) {
+                    await interaction.reply({ content: 'Komut çalıştırılırken bir hata oluştu!', ephemeral: true }).catch(() => { });
+                } else {
+                    await interaction.editReply({ content: 'Komut çalıştırılırken bir hata oluştu!' }).catch(() => { });
+                }
             }
             return;
         }
