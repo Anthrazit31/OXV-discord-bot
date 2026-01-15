@@ -1,5 +1,19 @@
 [
     {
+        "version": "1.9.0",
+        "title": "🔊 Ses Sistemi Düzeltmeleri & İstatistik Revizyonu v1.9.0",
+        "description": "Ses sistemi sil baştan düzenlendi (FFmpeg Stream) ve ticket istatistikleri görsel hale getirildi.",
+        "date": "2026-01-15",
+        "features": [
+            "🔊 **Stabil Ses Sistemi:** `opusscript` kaynaklı çökmeler giderildi. Ses çalma sistemi `FFmpeg OggOpus Stream` yapısına geçirilerek %100 stabil hale getirildi.",
+            "🛡️ **Gelişmiş Ses Koruması:** Bot sesten düştüğünde veya taşındığında durumu algılayıp, geri bağlandığında 'Ciddiyet' sesini çalarak koruma moduna başarılı bir şekilde dönüyor.",
+            "📊 **Görsel İstatistikler:** `/ticket-istatistik` komutu artık metin yerine Canvas ile oluşturulmuş, kullanıcıların avatarlarını içeren şık bir 'Lider Tablosu' görseli paylaşıyor.",
+            "🔄 **Sayfalı Lider Tablosu:** İstatistikler artık butonlarla sayfalar arasında gezilebilir yapıda.",
+            "🧹 **Mülakat Sistemi Fix:** Çift çalışan mülakat odası kodu temizlendi ve tek bir dosyada birleştirildi."
+        ],
+        "footer": "Ses Kalitesi ve Görsel Zenginlik"
+    },
+    {
         "version": "1.8.0",
         "title": "⚡ Multi-Token & Dağıtık Sistem v1.8.0",
         "description": "Botun alt yapısı çoklu token desteği (Multi-Token) ile güçlendirildi. Artık işlemler dağıtık olarak yapılıyor.",
