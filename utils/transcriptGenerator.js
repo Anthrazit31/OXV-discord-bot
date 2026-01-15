@@ -21,7 +21,15 @@ const getImageBase64 = async (url) => {
     }
 };
 
-let html = `
+/**
+ * @param {discord.TextChannel} channel
+ * @param {discord.Collection<string, discord.Message>} messages
+ * @returns {Promise<string>} HTML content
+ */
+async function generateTranscript(channel, messages) {
+    const sortedMessages = messages.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
+
+    let html = `
     <!DOCTYPE html>
     <html lang="tr">
     <head>
@@ -58,59 +66,59 @@ let html = `
         </div>
     `;
 
-for (const msg of sortedMessages.values()) {
-    const avatarUrl = msg.author ? (msg.author.displayAvatarURL({ dynamic: true, size: 64 }) || 'https://cdn.discordapp.com/embed/avatars/0.png') : 'https://cdn.discordapp.com/embed/avatars/0.png';
-    const username = msg.author ? msg.author.username : 'Bilinmeyen Kullanıcı';
-    const content = msg.content ?
-        msg.content.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
-        : '';
-    const timestamp = moment(msg.createdTimestamp).format('DD/MM/YYYY HH:mm:ss');
+    for (const msg of sortedMessages.values()) {
+        const avatarUrl = msg.author ? (msg.author.displayAvatarURL({ dynamic: true, size: 64 }) || 'https://cdn.discordapp.com/embed/avatars/0.png') : 'https://cdn.discordapp.com/embed/avatars/0.png';
+        const username = msg.author ? msg.author.username : 'Bilinmeyen Kullanıcı';
+        const content = msg.content ?
+            msg.content.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
+            : '';
+        const timestamp = moment(msg.createdTimestamp).format('DD/MM/YYYY HH:mm:ss');
 
-    let attachmentsHtml = '';
-    if (msg.attachments.size > 0) {
-        for (const attachment of msg.attachments.values()) {
-            const isImage = attachment.contentType && attachment.contentType.startsWith('image/');
-            const isVideo = attachment.contentType && attachment.contentType.startsWith('video/');
+        let attachmentsHtml = '';
+        if (msg.attachments.size > 0) {
+            for (const attachment of msg.attachments.values()) {
+                const isImage = attachment.contentType && attachment.contentType.startsWith('image/');
+                const isVideo = attachment.contentType && attachment.contentType.startsWith('video/');
 
-            if (isImage) {
-                const base64 = await getImageBase64(attachment.url);
-                attachmentsHtml += `<div class="attachment"><a href="${attachment.url}" target="_blank"><img src="${base64}" alt="Attachment"></a></div>`;
-            } else if (isVideo) {
-                attachmentsHtml += `<div class="attachment"><video controls src="${attachment.url}"></video></div>`;
-            } else {
-                attachmentsHtml += `<div class="attachment"><a href="${attachment.url}" target="_blank">Dosya: ${attachment.name}</a></div>`;
+                if (isImage) {
+                    const base64 = await getImageBase64(attachment.url);
+                    attachmentsHtml += `<div class="attachment"><a href="${attachment.url}" target="_blank"><img src="${base64}" alt="Attachment"></a></div>`;
+                } else if (isVideo) {
+                    attachmentsHtml += `<div class="attachment"><video controls src="${attachment.url}"></video></div>`;
+                } else {
+                    attachmentsHtml += `<div class="attachment"><a href="${attachment.url}" target="_blank">Dosya: ${attachment.name}</a></div>`;
+                }
             }
         }
-    }
 
-    let embedsHtml = '';
-    if (msg.embeds.length > 0) {
-        for (const embed of msg.embeds) {
-            const color = embed.hexColor || '#202225';
+        let embedsHtml = '';
+        if (msg.embeds.length > 0) {
+            for (const embed of msg.embeds) {
+                const color = embed.hexColor || '#202225';
 
-            let mediaHtml = '';
-            if (embed.image) {
-                const base64 = await getImageBase64(embed.image.url);
-                mediaHtml += `<div class="attachment"><a href="${embed.image.url}" target="_blank"><img src="${base64}" alt="Embed Image"></a></div>`;
-            }
-            if (embed.thumbnail) {
-                const base64 = await getImageBase64(embed.thumbnail.url);
-                mediaHtml += `<div class="attachment"><a href="${embed.thumbnail.url}" target="_blank"><img src="${base64}" alt="Embed Thumbnail" style="max-width: 150px;"></a></div>`;
-            }
-            if (embed.video) {
-                mediaHtml += `<div class="attachment"><video controls src="${embed.video.url}"></video></div>`;
-            }
+                let mediaHtml = '';
+                if (embed.image) {
+                    const base64 = await getImageBase64(embed.image.url);
+                    mediaHtml += `<div class="attachment"><a href="${embed.image.url}" target="_blank"><img src="${base64}" alt="Embed Image"></a></div>`;
+                }
+                if (embed.thumbnail) {
+                    const base64 = await getImageBase64(embed.thumbnail.url);
+                    mediaHtml += `<div class="attachment"><a href="${embed.thumbnail.url}" target="_blank"><img src="${base64}" alt="Embed Thumbnail" style="max-width: 150px;"></a></div>`;
+                }
+                if (embed.video) {
+                    mediaHtml += `<div class="attachment"><video controls src="${embed.video.url}"></video></div>`;
+                }
 
-            embedsHtml += `
+                embedsHtml += `
                 <div class="embed" style="border-left-color: ${color}">
                     ${embed.title ? `<div class="embed-title">${embed.title}</div>` : ''}
                     ${embed.description ? `<div class="embed-desc">${embed.description.replace(/\n/g, '<br>')}</div>` : ''}
                     ${mediaHtml}
                 </div>`;
+            }
         }
-    }
 
-    html += `
+        html += `
         <div class="message">
             <img src="${avatarUrl}" class="avatar" alt="Avatar">
             <div class="content">
@@ -124,24 +132,23 @@ for (const msg of sortedMessages.values()) {
             </div>
         </div>
         `;
-}
+    }
 
-html += `
+    html += `
     </body>
     </html>
     `;
 
-return html;
+    return html;
 }
 
 /**
  * @param {string} title 
- * @param {string} start 
- * @param {string} end 
  * @param {string} executor 
  * @param {string} target 
  * @param {string} channel 
  * @param {string} reason 
+ * @param {string} duration 
  * @returns {discord.EmbedBuilder}
  */
 function createLogEmbed(title, executor, target, channel, reason, duration) {
