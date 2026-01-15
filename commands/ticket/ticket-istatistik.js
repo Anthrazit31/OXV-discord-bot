@@ -61,7 +61,7 @@ module.exports = {
             const attachment = new AttachmentBuilder(imageBuffer, { name: 'stats.png' });
 
             const message = await interaction.editReply({
-                content: `**Ticket Lider Tablosu - Sayfa ${currentPage}/${totalPages}**`,
+                content: `**Ticket İstatistikleri - Sayfa ${currentPage}/${totalPages}**`,
                 files: [attachment],
                 components: generateComponents(currentPage)
             });
