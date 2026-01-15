@@ -20,7 +20,7 @@ module.exports = {
 
         // 1. 24/7 Ses Kanalına Bağlan (Hemen başlat)
         // 1. 24/7 Ses Kanalına Bağlan (Hemen başlat)
-        // connectToVoice(client); // ClientManager handles this now for all bots (Main + Workers)
+        connectToVoice(client);
 
         // 2. Log Kanalları Kurulumu
         setupLogChannels(client); // Await opsiyonel, log kanalları hemen lazım değilse
