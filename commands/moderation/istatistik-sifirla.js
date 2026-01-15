@@ -18,13 +18,14 @@ module.exports = {
         ),
 
     async execute(interaction) {
-        // YETKİ KONTROLÜ (Sadece Bot Owner veya Config'de belirtilen üst yetkililer)
-        // Burada config.guard.botOwnerIds kullanmak en güvenlisi, veya admin.
-        const isOwner = config.guard.botOwnerIds.includes(interaction.user.id);
-        const isAdmin = interaction.member.permissions.has(PermissionsBitField.Flags.Administrator);
+        // YETKİ KONTROLÜ: Sadece Bot Owner ve Whitelist (Full)
+        const owners = config.guard.botOwnerIds || [];
+        const whitelist = config.guard.whitelist && config.guard.whitelist.full ? config.guard.whitelist.full : [];
 
-        if (!isOwner && !isAdmin) {
-            return interaction.reply({ content: '❌ Bu komutu sadece üst düzey yetkililer kullanabilir.', ephemeral: true });
+        const hasPermission = owners.includes(interaction.user.id) || whitelist.includes(interaction.user.id);
+
+        if (!hasPermission) {
+            return interaction.reply({ content: '❌ Bu komutu sadece Bot Owner ve Whitelist (Full) üyeleri kullanabilir.', ephemeral: true });
         }
 
         const tur = interaction.options.getString('tur');
