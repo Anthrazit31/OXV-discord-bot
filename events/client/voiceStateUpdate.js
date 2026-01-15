@@ -78,6 +78,10 @@ module.exports = {
 
             // 1. Durum: Bot kanaldan düştü (Disconnect) -> Auto Reconnect
             if (!newState.channelId) {
+                // Disconnect durumunda da returningBots listesine ekleyelim ki,
+                // geri bağlandığında "ben geldim" (ciddiyet.mp3) çalsın.
+                returningBots.add(client.user.id);
+
                 const channel = oldState.guild.channels.cache.get(targetChannelId);
                 if (channel) {
                     console.log(chalk.yellow('[VOICE] Bot disconnected. Attempting auto-reconnect...'));
