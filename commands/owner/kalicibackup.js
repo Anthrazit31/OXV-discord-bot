@@ -45,7 +45,7 @@ module.exports = {
                 // Kalıcı yedek tek bir tane olur ve botId + guildId bazlıdır.
                 await Backup.deleteOne({
                     guildId: guild.id,
-                    botId: client.user.id,
+                    botId: interaction.client.user.id,
                     type: 'persistent'
                 });
 
@@ -69,7 +69,7 @@ module.exports = {
                 // 1. Kalıcı Yedeği Bul
                 const backup = await Backup.findOne({
                     guildId: guild.id,
-                    botId: client.user.id,
+                    botId: interaction.client.user.id,
                     type: 'persistent'
                 });
 
