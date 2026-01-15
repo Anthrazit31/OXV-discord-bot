@@ -53,25 +53,26 @@ class ClientManager {
                 console.log(chalk.green(`[Client ${i}] ${isMain ? '(MAIN) ' : ''}Logged in as ${client.user.tag}`));
                 this.clients.push(client);
 
-                // --- VOICE CONNECTION (WORKERS & MAIN) ---
                 if (client.config.voice && client.config.voice.voice247) {
                     const { joinVoiceChannel } = require('@discordjs/voice');
-                    // Wait a bit for guilds to be available
-                    setTimeout(async () => {
+
+                    const connectToVoice = async () => {
                         console.log(chalk.blue(`[Client ${i}] Checking voice connection requirements...`));
                         try {
-                            const guild = client.guilds.cache.get(config.guildId);
+                            // Force fetch guild to ensure we have it
+                            const guild = await client.guilds.fetch(config.guildId).catch(() => null);
                             if (!guild) {
                                 const invite = client.generateInvite({
                                     scopes: ['bot'],
-                                    permissions: ['Administrator'] // Or specific perms
+                                    permissions: ['Administrator']
                                 });
-                                console.log(chalk.red(`[Client ${i}] ❌ Sunucuda bulunamadı! Lütfen davet edin:`));
+                                console.error(chalk.red(`[Client ${i}] ❌ Guild (${config.guildId}) not found! Please invite: `));
                                 console.log(chalk.underline.white(invite));
                                 return;
                             }
 
-                            const channel = await client.channels.fetch(client.config.voice.voice247).catch(e => {
+                            // Fetch channel (waits for API)
+                            let channel = await client.channels.fetch(client.config.voice.voice247).catch(e => {
                                 console.error(chalk.red(`[Client ${i}] Channel fetch error: ${e.message}`));
                                 return null;
                             });
@@ -81,17 +82,23 @@ class ClientManager {
                                     channelId: channel.id,
                                     guildId: channel.guild.id,
                                     adapterCreator: channel.guild.voiceAdapterCreator,
-                                    selfDeaf: !isMain, // Main: Listening (False), Workers: Deafened (True)
-                                    selfMute: true // All bots muted to prevent noise
+                                    selfDeaf: !isMain, // Main: Listening, Workers: Deafened
+                                    selfMute: true
                                 });
                                 console.log(chalk.green(`[Client ${i}] Voice connected: ${channel.name} (Muted, ${isMain ? 'Listening' : 'Deafened'})`));
                             } else {
-                                console.log(chalk.yellow(`[Client ${i}] Voice channel (${client.config.voice.voice247}) not found.`));
+                                console.error(chalk.red(`[Client ${i}] Voice channel (${client.config.voice.voice247}) not found!`));
                             }
                         } catch (e) {
-                            console.error(chalk.red(`[Client ${i}] Voice connection failed: ${e.message}`));
+                            console.error(chalk.red(`[Client ${i}] Voice logic failed: ${e.message}`));
                         }
-                    }, 5000); // 5 seconds delay to ensure guild cache is ready
+                    };
+
+                    if (client.isReady()) {
+                        connectToVoice();
+                    } else {
+                        client.once('ready', connectToVoice);
+                    }
                 }
             } catch (err) {
                 console.error(chalk.red(`[Client ${i}] Failed to login: ${err.message}`));
