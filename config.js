@@ -17,7 +17,7 @@ module.exports = {
         "MTQ2MTIzMzYyOTk0OTcyMjY0Ng.Gyz4aH.jvEew-X_HJ18twquYg39hkTRxGsO0GaBQdPSOM"
     ],
     mongoURI: process.env.MONGO_URI,
-    guildId: process.env.GUILD_ID,
+    guildId: '1448814903971283097', // Main Server ID
     clientId: process.env.CLIENT_ID,
     webhookSecret: process.env.GITHUB_WEBHOOK_SECRET,
     updateLogo: './assets/mutluadam.png', // Sadece update duyurusu için
