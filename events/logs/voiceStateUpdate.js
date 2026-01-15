@@ -45,7 +45,7 @@ module.exports = {
                     type: AuditLogEvent.MemberDisconnect,
                 });
                 const entry = auditLogs.entries.first();
-                if (entry && entry.target.id === member.id && (now - entry.createdTimestamp) < 5000) {
+                if (entry && entry.target && entry.target.id === member.id && (now - entry.createdTimestamp) < 5000) {
                     executor = entry.executor;
                 }
             } catch (e) { console.error('Voice Audit Log Error:', e); }
@@ -87,7 +87,7 @@ module.exports = {
                     type: AuditLogEvent.MemberMove,
                 });
                 const entry = auditLogs.entries.first();
-                if (entry && entry.target.id === member.id && (now - entry.createdTimestamp) < 5000) {
+                if (entry && entry.target && entry.target.id === member.id && (now - entry.createdTimestamp) < 5000) {
                     executor = entry.executor;
                 }
             } catch (e) { console.error('Voice Audit Log Error:', e); }
