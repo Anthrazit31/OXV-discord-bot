@@ -110,7 +110,11 @@ module.exports = {
                     `Alınan Rol: ${targetRole.name} (\`${targetRole.id}\`)`
                 ).setColor(config.colors.warning);
 
-                await webhookClient.send({ embeds: [logEmbed] });
+                await webhookClient.send({
+                    username: interaction.client.user.username,
+                    avatarURL: interaction.client.user.displayAvatarURL(),
+                    embeds: [logEmbed]
+                });
             }
 
         } catch (error) {

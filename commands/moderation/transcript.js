@@ -63,6 +63,8 @@ module.exports = {
                 );
 
                 await webhookClient.send({
+                    username: interaction.client.user.username,
+                    avatarURL: interaction.client.user.displayAvatarURL(),
                     embeds: [embed],
                     files: [attachment]
                 });

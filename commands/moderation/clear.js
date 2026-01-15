@@ -66,6 +66,8 @@ module.exports = {
                 if (logConfig && logConfig.webhook) {
                     const webhookClient = new WebhookClient({ url: logConfig.webhook });
                     await webhookClient.send({
+                        username: interaction.client.user.username,
+                        avatarURL: interaction.client.user.displayAvatarURL(),
                         embeds: [embed],
                         files: [attachment]
                     });

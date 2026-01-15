@@ -586,7 +586,12 @@ module.exports = {
                     // Webhook Check
                     if (logChannelId && typeof logChannelId === 'object' && logChannelId.webhook) {
                         const webhookClient = new WebhookClient({ url: logChannelId.webhook });
-                        await webhookClient.send({ embeds: [embed], files: [transcriptFile] });
+                        await webhookClient.send({
+                            username: interaction.client.user.username,
+                            avatarURL: interaction.client.user.displayAvatarURL(),
+                            embeds: [embed],
+                            files: [transcriptFile]
+                        });
                     }
                     // Fallback to Channel send if object has name or if it is a string ID (old config)
                     else {
@@ -682,7 +687,11 @@ module.exports = {
                         `Sebep: ${reason}`
                     ).setColor(config.colors.error);
 
-                    await webhookClient.send({ embeds: [logEmbed] });
+                    await webhookClient.send({
+                        username: interaction.client.user.username,
+                        avatarURL: interaction.client.user.displayAvatarURL(),
+                        embeds: [logEmbed]
+                    });
                 }
 
                 await interaction.reply({
