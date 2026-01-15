@@ -49,7 +49,6 @@ module.exports = {
         // greetingSound ve greetingUserId yerine aşağıdaki listeyi kullanıyoruz:
         protectionSound: './assets/cekmebenioc.mp3', // Bot başka odaya çekilince çalacak ses
         disconnectSound: './assets/ciddiyet.mp3', // Bot odadan atılıp geri girdiğinde çalacak ses
-        disconnectSound: './assets/ciddiyet.mp3', // Bot odadan atılıp geri girdiğinde çalacak ses
         greetings: [
             { id: '353871668696842240', sound: './assets/welcome.mp3' }, // Örnek 1
             { id: '627641034834444325', sound: './assets/welcome2.mp3' }, // Örnek 2
