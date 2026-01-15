@@ -148,8 +148,8 @@ module.exports = {
             }
 
         } catch (error) {
-            console.error('Ekip istatistik hatası:', error);
             if (error.code === 10062 || error.code === 40060) return;
+            console.error('Ekip istatistik hatası:', error);
             await interaction.editReply({ content: 'İstatistikler alınırken hata oluştu.' }).catch(() => { });
         }
     }

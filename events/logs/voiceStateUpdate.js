@@ -1,4 +1,4 @@
-const { EmbedBuilder } = require('discord.js');
+const { EmbedBuilder, AuditLogEvent } = require('discord.js');
 const Logger = require('../../utils/logger');
 const config = require('../../config');
 const moment = require('moment');
@@ -37,10 +37,29 @@ module.exports = {
                 voiceJoinTimes.delete(member.id);
             }
 
+            // Audit Log Kontrolü (Member Disconnect)
+            let executor = null;
+            try {
+                const auditLogs = await guild.fetchAuditLogs({
+                    limit: 1,
+                    type: AuditLogEvent.MemberDisconnect,
+                });
+                const entry = auditLogs.entries.first();
+                if (entry && entry.target.id === member.id && (now - entry.createdTimestamp) < 5000) {
+                    executor = entry.executor;
+                }
+            } catch (e) { console.error('Voice Audit Log Error:', e); }
+
+            const description = executor
+                ? `${member}, **${executor}** tarafından **${oldState.channel.name}** ses kanalından atıldı.`
+                : `${member} **${oldState.channel.name}** ses kanalından ayrıldı.`;
+
+            const color = executor ? config.colors.warning : config.colors.error;
+
             Logger.log(guild, 'voice', {
-                color: config.colors.error,
+                color: color,
                 author: { name: member.user.tag, iconURL: member.user.displayAvatarURL() },
-                description: `${member} **${oldState.channel.name}** ses kanalından ayrıldı.`,
+                description: description,
                 fields: [
                     { name: 'Süre', value: durationStr, inline: true }
                 ],
@@ -60,10 +79,27 @@ module.exports = {
             }
             voiceJoinTimes.set(member.id, now); // Reset time for new channel
 
+            // Audit Log Kontrolü (Member Move)
+            let executor = null;
+            try {
+                const auditLogs = await guild.fetchAuditLogs({
+                    limit: 1,
+                    type: AuditLogEvent.MemberMove,
+                });
+                const entry = auditLogs.entries.first();
+                if (entry && entry.target.id === member.id && (now - entry.createdTimestamp) < 5000) {
+                    executor = entry.executor;
+                }
+            } catch (e) { console.error('Voice Audit Log Error:', e); }
+
+            const description = executor
+                ? `${member}, **${executor}** tarafından ses kanalı değiştirildi.`
+                : `${member} ses kanalı değiştirdi.`;
+
             Logger.log(guild, 'voice', {
                 color: config.colors.warning,
                 author: { name: member.user.tag, iconURL: member.user.displayAvatarURL() },
-                description: `${member} ses kanalı değiştirdi.`,
+                description: description,
                 fields: [
                     { name: 'Eski Kanal', value: `${oldState.channel.name}`, inline: true },
                     { name: 'Yeni Kanal', value: `${newState.channel.name}`, inline: true },
