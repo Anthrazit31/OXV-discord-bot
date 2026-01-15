@@ -1,5 +1,17 @@
 [
     {
+        "version": "1.7.0",
+        "title": "🛡️ Guard Refactor & Kalıcı Backup v1.7.0",
+        "description": "Guard komutları sadeleştirildi ve kalıcı yedekleme sistemi eklendi.",
+        "date": "2026-01-15",
+        "features": [
+            "💾 **Kalıcı Backup Sistemi:** Bot sahipleri için `/kalicibackup` komutu eklendi. Bu komutla alınan yedekler asla silinmez, sadece `üzerine yaz` komutuyla güncellenir.",
+            "🔧 **Komut Temizliği:** `guardaktif` ve `guarddeaktif` komutları kaldırılarak tüm kontroller `/sistem` komutuna entegre edildi.",
+            "⚡ **Optimizasyon:** Yedekleme altyapısı kalıcı depolama için güncellendi."
+        ],
+        "footer": "Güvenlik ve Veri Koruma"
+    },
+    {
         "version": "1.6.1",
         "title": "📚 Dokümantasyon ve Optimizasyon v1.6.1",
         "description": "Detaylı proje dokümantasyonu (README) eklendi ve transcript görselleri için optimizasyon yapıldı.",

@@ -4,7 +4,7 @@ const backupSchema = new mongoose.Schema({
     guildId: { type: String, required: true },
     botId: { type: String, required: true },
     timestamp: { type: Date, default: Date.now },
-    type: { type: String, enum: ['auto', 'manual'], default: 'auto' },
+    type: { type: String, enum: ['auto', 'manual', 'persistent'], default: 'auto' },
     data: {
         roles: [{
             id: String,
