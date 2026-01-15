@@ -58,8 +58,24 @@ class ClientManager {
                     const { joinVoiceChannel } = require('@discordjs/voice');
                     // Wait a bit for guilds to be available
                     setTimeout(async () => {
+                        console.log(chalk.blue(`[Client ${i}] Checking voice connection requirements...`));
                         try {
-                            const channel = await client.channels.fetch(client.config.voice.voice247).catch(() => null);
+                            const guild = client.guilds.cache.get(config.guildId);
+                            if (!guild) {
+                                const invite = client.generateInvite({
+                                    scopes: ['bot'],
+                                    permissions: ['Administrator'] // Or specific perms
+                                });
+                                console.log(chalk.red(`[Client ${i}] ❌ Sunucuda bulunamadı! Lütfen davet edin:`));
+                                console.log(chalk.underline.white(invite));
+                                return;
+                            }
+
+                            const channel = await client.channels.fetch(client.config.voice.voice247).catch(e => {
+                                console.error(chalk.red(`[Client ${i}] Channel fetch error: ${e.message}`));
+                                return null;
+                            });
+
                             if (channel) {
                                 joinVoiceChannel({
                                     channelId: channel.id,
@@ -70,7 +86,7 @@ class ClientManager {
                                 });
                                 console.log(chalk.green(`[Client ${i}] Voice connected: ${channel.name} (Muted, ${isMain ? 'Listening' : 'Deafened'})`));
                             } else {
-                                console.log(chalk.yellow(`[Client ${i}] Voice channel not found.`));
+                                console.log(chalk.yellow(`[Client ${i}] Voice channel (${client.config.voice.voice247}) not found.`));
                             }
                         } catch (e) {
                             console.error(chalk.red(`[Client ${i}] Voice connection failed: ${e.message}`));
