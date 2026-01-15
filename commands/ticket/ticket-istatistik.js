@@ -63,7 +63,7 @@ module.exports = {
             const message = await interaction.editReply({
                 content: `**Ticket İstatistikleri - Sayfa ${currentPage}/${totalPages}**`,
                 files: [attachment],
-                components: totalPages > 1 ? generateComponents(currentPage) : []
+                components: generateComponents(currentPage)
             });
 
             if (totalPages > 1) {
@@ -102,8 +102,9 @@ module.exports = {
             }
 
         } catch (error) {
+            if (error.code === 10062 || error.code === 40060) return; // Sessizce yok say
+
             console.error('İstatistik hatası:', error);
-            if (error.code === 10062 || error.code === 40060) return;
 
             if (interaction.deferred || interaction.replied) {
                 await interaction.editReply({ content: 'İstatistikler alınırken bir hata oluştu.' }).catch(() => { });
