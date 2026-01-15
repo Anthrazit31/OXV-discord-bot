@@ -103,7 +103,13 @@ module.exports = {
 
         } catch (error) {
             console.error('İstatistik hatası:', error);
-            await interaction.editReply({ content: 'İstatistikler alınırken bir hata oluştu.' });
+            if (error.code === 10062 || error.code === 40060) return;
+
+            if (interaction.deferred || interaction.replied) {
+                await interaction.editReply({ content: 'İstatistikler alınırken bir hata oluştu.' }).catch(() => { });
+            } else {
+                await interaction.reply({ content: 'İstatistikler alınırken bir hata oluştu.', ephemeral: true }).catch(() => { });
+            }
         }
     }
 };
