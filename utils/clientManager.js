@@ -53,69 +53,7 @@ class ClientManager {
                 console.log(chalk.green(`[Client ${i}] ${isMain ? '(MAIN) ' : ''}Logged in as ${client.user.tag}`));
                 this.clients.push(client);
 
-                if (client.config.voice && client.config.voice.voice247) {
-                    const { joinVoiceChannel } = require('@discordjs/voice');
-
-                    const connectToVoice = async () => {
-                        console.log(chalk.blue(`[Client ${i}] Checking voice connection requirements...`));
-                        try {
-                            // Force fetch guild to ensure we have it
-                            const guild = await client.guilds.fetch(config.guildId).catch(() => null);
-                            if (!guild) {
-                                const invite = client.generateInvite({
-                                    scopes: ['bot'],
-                                    permissions: ['Administrator']
-                                });
-                                console.error(chalk.red(`[Client ${i}] ❌ Guild (${config.guildId}) not found! Please invite: `));
-                                console.log(chalk.underline.white(invite));
-                                return;
-                            }
-
-                            // Fetch channel (waits for API)
-                            let channel = await client.channels.fetch(client.config.voice.voice247).catch(e => {
-                                console.error(chalk.red(`[Client ${i}] Channel fetch error: ${e.message}`));
-                                return null;
-                            });
-
-                            if (channel) {
-                                joinVoiceChannel({
-                                    channelId: channel.id,
-                                    guildId: channel.guild.id,
-                                    adapterCreator: channel.guild.voiceAdapterCreator,
-                                    selfDeaf: !isMain, // Main: Listening, Workers: Deafened
-                                    selfMute: !isMain, // Main: Unmuted (False), Workers: Muted (True)
-                                    group: client.user.id
-                                });
-                                console.log(chalk.green(`[Client ${i}] Voice connected: ${channel.name} (${isMain ? 'Unmuted, Listening' : 'Muted, Deafened'})`));
-                            } else {
-                                console.error(chalk.red(`[Client ${i}] Voice channel (${client.config.voice.voice247}) not found!`));
-                            }
-                        } catch (e) {
-                            console.error(chalk.red(`[Client ${i}] Voice logic failed: ${e.message}`));
-                        }
-                    };
-
-                    if (client.isReady()) {
-                        connectToVoice();
-                    } else {
-                        client.once('ready', connectToVoice);
-                    }
-
-                    // --- Auto-Rejoin Logic ---
-                    client.on('voiceStateUpdate', async (oldState, newState) => {
-                        // Only care about this bot's voice state
-                        if (newState.member.id !== client.user.id) return;
-
-                        // Target channel ID
-                        const targetId = client.config.voice.voice247;
-
-                        // If disconnected (channelId is null) or moved to another channel
-                        if (newState.channelId !== targetId) {
-                            console.log(chalk.yellow(`[Client ${i}] Moved/Disconnected. Attempting auto-rejoin in 3s...`));
-                            setTimeout(() => connectToVoice(), 3000);
-                        }
-                    });
-                }
+                // --- VOICE CONNECTION REMOVED (Handled by ready.js for Main Bot only) ---
             } catch (err) {
                 console.error(chalk.red(`[Client ${i}] Failed to login: ${err.message}`));
             }
