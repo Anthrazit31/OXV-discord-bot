@@ -54,7 +54,7 @@ module.exports = {
 
         // 📝 BURAYI DÜZENLE: Embed'in altına atılacak mesaj
         await interaction.channel.send({
-            content: "|| @everyone || **Donate Ticket sistemine hoş geldiniz! Detaylı bilgi için yukarıdaki menüyü kullanabilirsiniz./n Lütfen ticket açmadan önce donate su**"
+            content: "|| @everyone || **Donate Ticket sistemine hoş geldiniz! Detaylı bilgi için yukarıdaki menüyü kullanabilirsiniz.\n Lütfen ticket açmadan önce donate sunucumuza giriniz. https://discord.gg/E5gX3GQxq8**"
         });
 
         await interaction.editReply({ content: 'Donate ticket paneli başarıyla gönderildi!' });
