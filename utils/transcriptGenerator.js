@@ -30,7 +30,8 @@ function generateTranscript(channel, messages) {
             .timestamp { font-size: 12px; color: #72767d; display: inline-block; }
             .text { margin-top: 5px; white-space: pre-wrap; word-wrap: break-word; }
             .attachment { margin-top: 10px; }
-            .attachment img { max-width: 400px; max-height: 400px; border-radius: 5px; }
+            .attachment img { max-width: 400px; max-height: 400px; border-radius: 5px; cursor: pointer; }
+            .attachment video { max-width: 400px; max-height: 400px; border-radius: 5px; outline: none; }
             .embed { border-left: 4px solid #202225; background: #2f3136; padding: 10px; margin-top: 5px; border-radius: 4px; max-width: 520px; }
             .embed-title { font-weight: bold; color: #fff; margin-bottom: 5px; }
             .embed-desc { color: #dcddde; font-size: 14px; }
@@ -58,8 +59,13 @@ function generateTranscript(channel, messages) {
         let attachmentsHtml = '';
         if (msg.attachments.size > 0) {
             msg.attachments.forEach(attachment => {
-                if (attachment.contentType && attachment.contentType.startsWith('image/')) {
+                const isImage = attachment.contentType && attachment.contentType.startsWith('image/');
+                const isVideo = attachment.contentType && attachment.contentType.startsWith('video/');
+
+                if (isImage) {
                     attachmentsHtml += `<div class="attachment"><a href="${attachment.url}" target="_blank"><img src="${attachment.url}" alt="Attachment"></a></div>`;
+                } else if (isVideo) {
+                    attachmentsHtml += `<div class="attachment"><video controls src="${attachment.url}"></video></div>`;
                 } else {
                     attachmentsHtml += `<div class="attachment"><a href="${attachment.url}" target="_blank">Dosya: ${attachment.name}</a></div>`;
                 }
@@ -70,10 +76,23 @@ function generateTranscript(channel, messages) {
         if (msg.embeds.length > 0) {
             msg.embeds.forEach(embed => {
                 const color = embed.hexColor || '#202225';
+
+                let mediaHtml = '';
+                if (embed.image) {
+                    mediaHtml += `<div class="attachment"><a href="${embed.image.url}" target="_blank"><img src="${embed.image.url}" alt="Embed Image"></a></div>`;
+                }
+                if (embed.thumbnail) {
+                    mediaHtml += `<div class="attachment"><a href="${embed.thumbnail.url}" target="_blank"><img src="${embed.thumbnail.url}" alt="Embed Thumbnail" style="max-width: 150px;"></a></div>`;
+                }
+                if (embed.video) {
+                    mediaHtml += `<div class="attachment"><video controls src="${embed.video.url}"></video></div>`;
+                }
+
                 embedsHtml += `
                 <div class="embed" style="border-left-color: ${color}">
                     ${embed.title ? `<div class="embed-title">${embed.title}</div>` : ''}
                     ${embed.description ? `<div class="embed-desc">${embed.description.replace(/\n/g, '<br>')}</div>` : ''}
+                    ${mediaHtml}
                 </div>`;
             });
         }
