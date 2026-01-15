@@ -64,7 +64,7 @@ module.exports = {
             // Initial Render
             const currentData = getPageData(currentPage);
             // generateStatsImage artık title ve countLabel parametreleri alıyor
-            const imageBuffer = await generateStatsImage(currentData, currentPage, interaction.client, 'EN FAZLA TICKETLA İLGİLENEN KULLANICILAR', 'claim');
+            const imageBuffer = await generateStatsImage(currentData, currentPage, interaction.client, 'EN FAZLA TICKETLA İLGİLENEN YETKİLİLER', 'claim');
             const attachment = new AttachmentBuilder(imageBuffer, { name: 'stats.png' });
 
             const message = await interaction.editReply({
@@ -93,7 +93,7 @@ module.exports = {
                     await i.deferUpdate();
 
                     const newData = getPageData(currentPage);
-                    const newImage = await generateStatsImage(newData, currentPage, interaction.client, 'EN FAZLA TICKETLA İLGİLENEN KULLANICILAR', 'claim');
+                    const newImage = await generateStatsImage(newData, currentPage, interaction.client, 'EN FAZLA TICKETLA İLGİLENEN YETKİLİLER', 'claim');
                     const newAttachment = new AttachmentBuilder(newImage, { name: 'stats.png' });
 
                     await interaction.editReply({

@@ -103,14 +103,14 @@ module.exports = {
 
             const refreshImage = async (page) => {
                 const currentData = getPageData(page);
-                return await generateStatsImage(currentData, page, interaction.client, 'EN FAZLA EKİP AÇAN KULLANICILAR', 'ekip');
+                return await generateStatsImage(currentData, page, interaction.client, 'EN FAZLA EKİP AÇAN YETKİLİLER', 'ekip');
             };
 
             const imageBuffer = await refreshImage(currentPage);
             const attachment = new AttachmentBuilder(imageBuffer, { name: 'team_stats.png' });
 
             const message = await interaction.editReply({
-                content: `**Ekip İstatistikleri - Sayfa ${currentPage}/${totalPages}**`,
+                content: `**Ekip Oluşturma İstatistikleri - Sayfa ${currentPage}/${totalPages}**`,
                 files: [attachment],
                 components: generateComponents(currentPage)
             });
@@ -136,7 +136,7 @@ module.exports = {
                     const newAttachment = new AttachmentBuilder(newImage, { name: 'team_stats.png' });
 
                     await interaction.editReply({
-                        content: `**Ekip İstatistikleri - Sayfa ${currentPage}/${totalPages}**`,
+                        content: `**Ekip Oluşturma İstatistikleri - Sayfa ${currentPage}/${totalPages}**`,
                         files: [newAttachment],
                         components: generateComponents(currentPage)
                     });
