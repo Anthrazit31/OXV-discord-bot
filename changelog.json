@@ -1,5 +1,17 @@
 [
     {
+        "version": "1.6.1",
+        "title": "📚 Dokümantasyon ve Optimizasyon v1.6.1",
+        "description": "Detaylı proje dokümantasyonu (README) eklendi ve transcript görselleri için optimizasyon yapıldı.",
+        "date": "2026-01-15",
+        "features": [
+            "📘 **README.md:** Projenin kurulumu, yapılandırması ve özelliklerini anlatan kapsamlı bir rehber eklendi.",
+            "🖼️ **Transcript Resim Optimizasyonu:** `Request entity too large` hatasını çözmek için transcript görselleri artık `sharp` modülü ile sıkıştırılarak (Max 500px, JPEG %60) HTML içine gömülüyor.",
+            "🚀 **Performans:** Transcript boyutu optimize edilerek daha hızlı yüklenme ve daha az veri kullanımı sağlandı."
+        ],
+        "footer": "Dokümantasyon ve Performans"
+    },
+    {
         "version": "1.6.0",
         "title": "📜 Kapsamlı Log ve Transcript Sistemi v1.6.0",
         "description": "Tüm sistemler için detaylı loglama, HTML transcript, ses istatistikleri ve davet takibi eklendi.",
