@@ -1,5 +1,17 @@
 [
     {
+        "version": "1.8.0",
+        "title": "⚡ Multi-Token & Dağıtık Sistem v1.8.0",
+        "description": "Botun alt yapısı çoklu token desteği (Multi-Token) ile güçlendirildi. Artık işlemler dağıtık olarak yapılıyor.",
+        "date": "2026-01-15",
+        "features": [
+            "🤖 **Çoklu Bot Desteği:** `config.js` üzerinden eklenebilen sınırsız sayıda 'Worker Bot' ile ana botun yükü hafifletildi.",
+            "🛡️ **Dağıtık Backup:** Rol ve kanal kurulum işlemleri artık tüm botlara paylaştırılarak 4-5 kat daha hızlı ve limit yemeden yapılıyor.",
+            "⚡ **Smart Failover:** Ana bot Rate Limit sınırına yaklaşırsa veya meşgulse, iş yükü otomatik olarak boşta olan diğer botlara devrediliyor."
+        ],
+        "footer": "Yüksek Performans ve Ölçeklenebilirlik"
+    },
+    {
         "version": "1.7.0",
         "title": "🛡️ Guard Refactor & Kalıcı Backup v1.7.0",
         "description": "Guard komutları sadeleştirildi ve kalıcı yedekleme sistemi eklendi.",

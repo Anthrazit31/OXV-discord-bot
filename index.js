@@ -1,7 +1,9 @@
-const { Client, GatewayIntentBits, Collection, Partials } = require('discord.js');
+const { Partials } = require('discord.js'); // Client comes from Manager now
 const mongoose = require('mongoose');
 const fs = require('fs');
 const config = require('./config');
+const ClientManager = require('./utils/clientManager');
+
 // chalk modülünü dinamik import yapacağız çünkü v5+ ES module oldu. 
 // Ancak user için v4.1.2 kurduk, o yüzden require kullanabiliriz.
 // Fakat hata riskini azaltmak için basit console.log kullanacağım veya try-catch ile alacağım.
@@ -12,52 +14,47 @@ try {
     chalk = { green: (t) => t, red: (t) => t, blue: (t) => t, yellow: (t) => t };
 }
 
-const client = new Client({
-    intents: [
-        GatewayIntentBits.Guilds,
-        GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent,
-        GatewayIntentBits.GuildMembers,
-        GatewayIntentBits.GuildVoiceStates,
-        GatewayIntentBits.GuildPresences
-    ],
-    partials: [Partials.Message, Partials.Channel, Partials.Reaction]
-});
-
-client.commands = new Collection();
-client.config = config;
-
 // Handler Yükleyici
-const loadHandlers = async () => {
+const loadHandlers = async (client) => {
     const handlerFiles = fs.readdirSync('./handlers').filter(file => file.endsWith('.js'));
     for (const file of handlerFiles) {
         require(`./handlers/${file}`)(client);
     }
 };
 
-loadHandlers();
+const initBot = async () => {
+    // 1. Initialize all clients
+    await ClientManager.init(config.tokens || [config.token], config);
+    const mainClient = ClientManager.getMainClient();
 
+    if (!mainClient) {
+        console.error(chalk.red('FATAL: Main client failed to initialize. Exiting...'));
+        process.exit(1);
+    }
 
-// Webhook Server Başlatma (Auto-Update)
-require('./utils/webhookServer')(client);
+    // 2. Load Handlers ONLY for Main Client (Interactions, Events)
+    // Workers don't need to listen to interactions, they just execute tasks.
+    await loadHandlers(mainClient);
 
-// MongoDB Bağlantısı
-mongoose.set('strictQuery', false);
-mongoose.connect(config.mongoURI || '', {
-    // useNewUrlParser: true, // Deprecated in new Mongoose
-    // useUnifiedTopology: true // Deprecated in new Mongoose
-}).then(() => {
-    console.log(chalk.green('MongoDB bağlantısı başarılı!'));
-}).catch((err) => {
-    console.log(chalk.red('MongoDB bağlantı hatası! (Config dosyasını kontrol edin)'));
-    console.error(err);
-});
+    // 3. Webhook Server (Auto-Update)
+    require('./utils/webhookServer')(mainClient);
 
-client.login(config.token).catch(err => {
-    console.log(chalk.red('Bot giriş yapamadı! Tokeni kontrol edin.'));
-});
+    // 4. MongoDB Bağlantısı
+    mongoose.set('strictQuery', false);
+    await mongoose.connect(config.mongoURI || '', {
+        // useNewUrlParser: true, // Deprecated
+        // useUnifiedTopology: true // Deprecated
+    }).then(() => {
+        console.log(chalk.green('MongoDB bağlantısı başarılı!'));
+    }).catch((err) => {
+        console.log(chalk.red('MongoDB bağlantı hatası! (Config dosyasını kontrol edin)'));
+        console.error(err);
+    });
+};
 
-// Hata yönetimi
+initBot();
+
+// Hata yönetimi (Global)
 process.on('unhandledRejection', (reason, p) => {
     console.log(chalk.red('Unhandled Rejection/Catch:'), reason);
 });

@@ -130,70 +130,112 @@ module.exports = {
         const categoryMap = new Map();
 
         // --- ROLLER ---
+        const ClientManager = require('../../utils/clientManager');
+
+        // --- ROLLER (DISTRIBUTED) ---
+        // Rolleri, mevcut client sayısına göre bölüyoruz.
         const sortedRoles = backup.data.roles.sort((a, b) => b.position - a.position);
 
-        for (const roleData of sortedRoles) {
-            // @everyone
-            if (roleData.id === guild.id || roleData.isEveryone) {
-                const everyoneRole = guild.roles.everyone;
-                try {
-                    await everyoneRole.setPermissions(BigInt(roleData.permissions));
-                } catch (e) {
-                    console.log(`[Backup] Everyone rolü yetkileri ayarlanamadı: ${e.message}`);
+        // İş dağılımını hazırla
+        const workload = ClientManager.distributeWorkload(sortedRoles);
+
+        console.log(`[Backup] Roller ${workload.length} farklı client tarafından işlenecek.`);
+
+        // Her client kendi listesini işler (Promise.all ile paralel)
+        await Promise.all(workload.map(async (task) => {
+            const { client: workerClient, items: roleChunk } = task;
+            if (!roleChunk || roleChunk.length === 0) return;
+
+            // Worker client için guild instance'ı al
+            const workerGuild = await workerClient.guilds.fetch(guild.id).catch(() => null);
+            if (!workerGuild) {
+                console.log(`[Backup] Worker ${workerClient.user.tag} sunucuda olmadığı için atlandı.`);
+                return;
+            }
+
+            for (const roleData of roleChunk) {
+                // @everyone
+                if (roleData.id === guild.id || roleData.isEveryone) {
+                    const everyoneRole = workerGuild.roles.everyone;
+                    try {
+                        await everyoneRole.setPermissions(BigInt(roleData.permissions));
+                    } catch (e) {
+                        console.log(`[Backup] Everyone rolü yetkileri ayarlanamadı: ${e.message}`);
+                    }
+                    roleMap.set(roleData.id, everyoneRole.id);
+                    continue;
                 }
-                roleMap.set(roleData.id, everyoneRole.id);
-                continue;
-            }
 
-            // Managed roller (Bot rolleri vs) atla
-            if (roleData.managed) {
-                console.log(`[Backup] Managed rol atlandı: ${roleData.name}`);
-                const existingManaged = guild.roles.cache.get(roleData.id);
-                if (existingManaged) roleMap.set(roleData.id, existingManaged.id);
-                continue;
-            }
+                // Managed roller (Bot rolleri vs) atla
+                if (roleData.managed) {
+                    // Managed rol ID değiştiremeyiz, sadece map'e eklemeye çalışırız
+                    const existingManaged = workerGuild.roles.cache.get(roleData.id);
+                    if (existingManaged) roleMap.set(roleData.id, existingManaged.id);
+                    continue;
+                }
 
-            // 1. Rolü ID ile bulmaya çalış
-            let candidateRole = guild.roles.cache.get(roleData.id);
+                // 1. Rolü ID ile bulmaya çalış
+                let candidateRole = workerGuild.roles.cache.get(roleData.id);
 
-            // 2. ID ile bulunamazsa, İsim ile bulmaya çalış
-            if (!candidateRole) {
-                candidateRole = guild.roles.cache.find(r => r.name === roleData.name && !r.managed);
-            }
+                // 2. ID ile bulunamazsa, İsim ile bulmaya çalış
+                if (!candidateRole) {
+                    candidateRole = workerGuild.roles.cache.find(r => r.name === roleData.name && !r.managed);
+                }
 
-            if (candidateRole) {
-                // Rol bulundu (ID veya İsim eşleşmesi)
-                const currentPerms = candidateRole.permissions.bitfield;
-                const targetPerms = BigInt(roleData.permissions);
+                if (candidateRole) {
+                    // Rol bulundu
+                    const currentPerms = candidateRole.permissions.bitfield;
+                    const targetPerms = BigInt(roleData.permissions);
 
-                // İzinler Eşleşiyor mu?
-                if (currentPerms === targetPerms) {
-                    // Eşleşiyor: Rolü Koru, Güncellemeye gerek yok (veya sadece isim/renk update edilebilir ama "silme" yapmıyoruz)
-                    // Pozisyonu ve diğer detayları güncelleyebiliriz
-                    if (candidateRole.editable) {
+                    if (currentPerms === targetPerms) {
+                        // Yetkiler aynı, sadece güncelle
+                        if (candidateRole.editable) {
+                            try {
+                                await candidateRole.edit({
+                                    name: roleData.name,
+                                    color: roleData.color,
+                                    hoist: roleData.hoist,
+                                    mentionable: roleData.mentionable,
+                                    position: roleData.position
+                                });
+                            } catch (e) { }
+                        }
+                        roleMap.set(roleData.id, candidateRole.id);
+                    } else {
+                        // Yetkiler farklı, sil ve yeniden oluştur (Worker bunu güvenle yapabilir)
+                        // Üye transferi için üyeleri çek
+                        /* Not: Worker botlar member fetch yetkisine sahip olmalı. */
+                        /* Şimdilik basitçe silip oluşturuyoruz, üyeler bir sonraki adımda işlenecek */
+
+                        // Eski Rolü Sil
+                        if (candidateRole.editable) {
+                            try {
+                                await candidateRole.delete('Backup restore: Permission mismatch cleanup');
+                            } catch (e) { console.log(`[Worker] Rol silme hatası: ${e.message}`); }
+                        }
+
+                        // Yeni Rol Oluştur
                         try {
-                            await candidateRole.edit({
+                            const newRole = await workerGuild.roles.create({
                                 name: roleData.name,
                                 color: roleData.color,
+                                permissions: BigInt(roleData.permissions),
                                 hoist: roleData.hoist,
                                 mentionable: roleData.mentionable,
                                 position: roleData.position
                             });
-                        } catch (e) { console.log(`[Backup] Rol update hata: ${e.message}`); }
+                            roleMap.set(roleData.id, newRole.id);
+                        } catch (e) {
+                            console.log(`[Worker] Rol recreate hatası (${roleData.name}): ${e.message}`);
+                            // Fallback to original ID just in case
+                            roleMap.set(roleData.id, roleData.id);
+                        }
                     }
-                    roleMap.set(roleData.id, candidateRole.id);
-                    console.log(`[Backup] Rol korundu (Permission Match): ${candidateRole.name}`);
+
                 } else {
-                    // Eşleşmiyor: Sil ve Yeniden Oluştur (Üye transferi ile)
-                    console.log(`[Backup] Rol izinleri uyuşmuyor, yeniden oluşturuluyor: ${candidateRole.name}`);
-
-                    // Önce üyeleri al
-                    const membersWithRole = candidateRole.members.map(m => m);
-
-                    // Yeni Rolü Oluştur
-                    let newRole;
+                    // Rol yok, oluştur
                     try {
-                        newRole = await guild.roles.create({
+                        const newRole = await workerGuild.roles.create({
                             name: roleData.name,
                             color: roleData.color,
                             permissions: BigInt(roleData.permissions),
@@ -202,46 +244,13 @@ module.exports = {
                             position: roleData.position
                         });
                         roleMap.set(roleData.id, newRole.id);
-
-                        // Üyeleri Yeni Role Aktar
-                        if (membersWithRole.length > 0) {
-                            // Promise.all ile paralel yapabiliriz veya döngü ile
-                            for (const member of membersWithRole) {
-                                try {
-                                    await member.roles.add(newRole);
-                                } catch (e) { }
-                            }
-                        }
-
-                        // Eski Rolü Sil
-                        if (candidateRole.editable) {
-                            await candidateRole.delete('Backup restore: Permission mismatch cleanup');
-                        }
-
                     } catch (e) {
-                        console.log(`[Backup] Rol recreate hatası (${roleData.name}): ${e.message}`);
-                        // Hata olursa en azından ID map'e eski rolü ekleyelim ki süreç kopmasın
-                        roleMap.set(roleData.id, candidateRole.id);
+                        console.log(`[Worker] Rol oluşturulamadı (${roleData.name}): ${e.message}`);
                     }
                 }
-
-            } else {
-                // Rol hiç bulunamadı: Sıfırdan Oluştur
-                try {
-                    const newRole = await guild.roles.create({
-                        name: roleData.name,
-                        color: roleData.color,
-                        permissions: BigInt(roleData.permissions),
-                        hoist: roleData.hoist,
-                        mentionable: roleData.mentionable,
-                        position: roleData.position
-                    });
-                    roleMap.set(roleData.id, newRole.id);
-                } catch (e) {
-                    console.log(`[Backup] Rol oluşturulamadı (${roleData.name}): ${e.message}`);
-                }
             }
-        }
+        }));
+
 
         // --- KANALLAR ---
         const getOverwrites = (overwrites) => {

@@ -9,6 +9,10 @@ const branding = {
 
 module.exports = {
     token: process.env.TOKEN,
+    tokens: [
+        process.env.TOKEN, // Main Token (Default)
+        // Add additional worker tokens here as strings: 'TOKEN_2', 'TOKEN_3'
+    ],
     mongoURI: process.env.MONGO_URI,
     guildId: process.env.GUILD_ID,
     clientId: process.env.CLIENT_ID,
