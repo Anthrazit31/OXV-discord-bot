@@ -83,7 +83,8 @@ class ClientManager {
                                     guildId: channel.guild.id,
                                     adapterCreator: channel.guild.voiceAdapterCreator,
                                     selfDeaf: !isMain, // Main: Listening, Workers: Deafened
-                                    selfMute: true
+                                    selfMute: true,
+                                    group: client.user.id // CRITICAL: Unique group for each client in the same process!
                                 });
                                 console.log(chalk.green(`[Client ${i}] Voice connected: ${channel.name} (Muted, ${isMain ? 'Listening' : 'Deafened'})`));
                             } else {
