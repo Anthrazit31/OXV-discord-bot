@@ -48,9 +48,35 @@ class ClientManager {
 
             // Login
             try {
+                console.log(chalk.blue(`[ClientManager] Attempting login for Client ${i}...`));
                 await client.login(token);
                 console.log(chalk.green(`[Client ${i}] ${isMain ? '(MAIN) ' : ''}Logged in as ${client.user.tag}`));
                 this.clients.push(client);
+
+                // --- VOICE CONNECTION (WORKERS & MAIN) ---
+                if (client.config.voice && client.config.voice.voice247) {
+                    const { joinVoiceChannel } = require('@discordjs/voice');
+                    // Wait a bit for guilds to be available
+                    setTimeout(async () => {
+                        try {
+                            const channel = await client.channels.fetch(client.config.voice.voice247).catch(() => null);
+                            if (channel) {
+                                joinVoiceChannel({
+                                    channelId: channel.id,
+                                    guildId: channel.guild.id,
+                                    adapterCreator: channel.guild.voiceAdapterCreator,
+                                    selfDeaf: !isMain, // Main bot listening (false), Workers deafened (true)
+                                    selfMute: false
+                                });
+                                console.log(chalk.green(`[Client ${i}] Voice connected: ${channel.name} (${isMain ? 'Listening' : 'Deafened'})`));
+                            } else {
+                                console.log(chalk.yellow(`[Client ${i}] Voice channel not found.`));
+                            }
+                        } catch (e) {
+                            console.error(chalk.red(`[Client ${i}] Voice connection failed: ${e.message}`));
+                        }
+                    }, 5000); // 5 seconds delay to ensure guild cache is ready
+                }
             } catch (err) {
                 console.error(chalk.red(`[Client ${i}] Failed to login: ${err.message}`));
             }
