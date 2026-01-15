@@ -45,10 +45,23 @@ async function checkUpdates(client) {
                 .setTimestamp();
 
             if (latestUpdate.features && Array.isArray(latestUpdate.features)) {
-                embed.addFields({
-                    name: 'Yenilikler',
-                    value: latestUpdate.features.join('\n')
-                });
+                let currentField = '';
+                let fieldCount = 1;
+
+                for (const feature of latestUpdate.features) {
+                    const line = feature + '\n';
+                    if (currentField.length + line.length > 1024) {
+                        embed.addFields({ name: `Yenilikler (${fieldCount})`, value: currentField });
+                        currentField = line;
+                        fieldCount++;
+                    } else {
+                        currentField += line;
+                    }
+                }
+
+                if (currentField.length > 0) {
+                    embed.addFields({ name: fieldCount > 1 ? `Yenilikler (${fieldCount})` : 'Yenilikler', value: currentField });
+                }
             }
 
             if (latestUpdate.footer) {
