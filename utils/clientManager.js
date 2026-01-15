@@ -83,10 +83,10 @@ class ClientManager {
                                     guildId: channel.guild.id,
                                     adapterCreator: channel.guild.voiceAdapterCreator,
                                     selfDeaf: !isMain, // Main: Listening, Workers: Deafened
-                                    selfMute: true,
-                                    group: client.user.id // CRITICAL: Unique group for each client in the same process!
+                                    selfMute: !isMain, // Main: Unmuted (False), Workers: Muted (True)
+                                    group: client.user.id
                                 });
-                                console.log(chalk.green(`[Client ${i}] Voice connected: ${channel.name} (Muted, ${isMain ? 'Listening' : 'Deafened'})`));
+                                console.log(chalk.green(`[Client ${i}] Voice connected: ${channel.name} (${isMain ? 'Unmuted, Listening' : 'Muted, Deafened'})`));
                             } else {
                                 console.error(chalk.red(`[Client ${i}] Voice channel (${client.config.voice.voice247}) not found!`));
                             }
@@ -100,6 +100,21 @@ class ClientManager {
                     } else {
                         client.once('ready', connectToVoice);
                     }
+
+                    // --- Auto-Rejoin Logic ---
+                    client.on('voiceStateUpdate', async (oldState, newState) => {
+                        // Only care about this bot's voice state
+                        if (newState.member.id !== client.user.id) return;
+
+                        // Target channel ID
+                        const targetId = client.config.voice.voice247;
+
+                        // If disconnected (channelId is null) or moved to another channel
+                        if (newState.channelId !== targetId) {
+                            console.log(chalk.yellow(`[Client ${i}] Moved/Disconnected. Attempting auto-rejoin in 3s...`));
+                            setTimeout(() => connectToVoice(), 3000);
+                        }
+                    });
                 }
             } catch (err) {
                 console.error(chalk.red(`[Client ${i}] Failed to login: ${err.message}`));

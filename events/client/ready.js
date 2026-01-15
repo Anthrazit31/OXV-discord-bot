@@ -19,7 +19,8 @@ module.exports = {
         client.guardCache = new Map();
 
         // 1. 24/7 Ses Kanalına Bağlan (Hemen başlat)
-        connectToVoice(client);
+        // 1. 24/7 Ses Kanalına Bağlan (Hemen başlat)
+        // connectToVoice(client); // ClientManager handles this now for all bots (Main + Workers)
 
         // 2. Log Kanalları Kurulumu
         setupLogChannels(client); // Await opsiyonel, log kanalları hemen lazım değilse
