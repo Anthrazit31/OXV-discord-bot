@@ -8,60 +8,98 @@ module.exports = {
         .setDescription('Yetkililerin ticket devralma istatistiklerini gösterir.'),
 
     async execute(interaction) {
-        // Yetki Kontrolü (Opsiyonel: Sadece yetkililer görebilir)
-        // if (!interaction.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
-        //     return interaction.reply({ content: 'Bu komutu kullanmak için yetkiniz yok.', ephemeral: true });
-        // }
-
         await interaction.deferReply();
 
         try {
-            // Veritabanından tüm ticketları çek (veya sadece claimedBy olanları)
-            // Aggregation kullanarak gruplama yapabiliriz ama basitçe hepsini çekip JS ile de sayabiliriz (küçük ölçekte)
-            // Büyük ölçek için aggregate daha iyi
+            // Veritabanından tüm ticketları çek
             const stats = await Ticket.aggregate([
-                { $match: { claimedBy: { $exists: true, $ne: null } } }, // Sadece devralınmışlar
-                { $group: { _id: "$claimedBy", count: { $sum: 1 } } },   // Kişiye göre grupla ve say
-                { $sort: { count: -1 } },                               // En çoktan en aza sırala
-                { $limit: 10 }                                          // İlk 10 kişiyi al
+                { $match: { claimedBy: { $exists: true, $ne: null } } },
+                { $group: { _id: "$claimedBy", count: { $sum: 1 } } },
+                { $sort: { count: -1 } }
+                // Limit kaldırıldı, tümünü çekiyoruz
             ]);
 
             if (stats.length === 0) {
                 return interaction.editReply({ content: 'Henüz herhangi bir ticket devralınmamış.' });
             }
 
-            const embed = new EmbedBuilder()
-                .setColor(config.colors.primary || '#5865F2')
-                .setTitle('📋 Ticket Yetkili İstatistikleri (Top 10)')
-                .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
-                .setFooter({ text: `${interaction.guild.name} - İstatistikler`, iconURL: interaction.client.user.displayAvatarURL() })
-                .setTimestamp();
+            const { generateStatsImage } = require('../../utils/statsImageGenerator');
+            const { ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, ComponentType } = require('discord.js');
 
-            let description = '';
+            const ITEMS_PER_PAGE = 10;
+            let currentPage = 1;
+            const totalPages = Math.ceil(stats.length / ITEMS_PER_PAGE);
 
-            // Sıralamayı oluştur
-            for (let i = 0; i < stats.length; i++) {
-                const stat = stats[i];
-                const userId = stat._id;
-                const count = stat.count;
+            const getPageData = (page) => {
+                const startIndex = (page - 1) * ITEMS_PER_PAGE;
+                const endIndex = startIndex + ITEMS_PER_PAGE;
+                return stats.slice(startIndex, endIndex);
+            };
 
-                // Kullanıcı ismini bulmaya çalış
-                let userString = `<@${userId}>`; // Varsayılan olarak etiket
-                // Fetch etmeye gerek yok, etiket yeterli ve hızlı. 
-                // İsterseniz fetch edip username yazdırabiliriz ama etiket daha şık durur.
+            const generateComponents = (page) => {
+                const row = new ActionRowBuilder();
 
-                // Sıralama emojileri
-                let rankEmoji = '🔹';
-                if (i === 0) rankEmoji = '🥇';
-                if (i === 1) rankEmoji = '🥈';
-                if (i === 2) rankEmoji = '🥉';
+                const prevBtn = new ButtonBuilder()
+                    .setCustomId('stats_prev')
+                    .setEmoji('1461246440159576280') // <:leftarrow:1461246440159576280>
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(page === 1);
 
-                description += `${rankEmoji} **${i + 1}.** ${userString} \u200b \u200b **${count}** Ticket\n`;
+                const nextBtn = new ButtonBuilder()
+                    .setCustomId('stats_next')
+                    .setEmoji('1461246431972298876') // <:rightarrow:1461246431972298876>
+                    .setStyle(ButtonStyle.Secondary)
+                    .setDisabled(page === totalPages);
+
+                row.addComponents(prevBtn, nextBtn);
+                return [row];
+            };
+
+            // Initial Render
+            const currentData = getPageData(currentPage);
+            const imageBuffer = await generateStatsImage(currentData, currentPage, interaction.client);
+            const attachment = new AttachmentBuilder(imageBuffer, { name: 'stats.png' });
+
+            const message = await interaction.editReply({
+                content: `**Ticket İstatistikleri - Sayfa ${currentPage}/${totalPages}**`,
+                files: [attachment],
+                components: totalPages > 1 ? generateComponents(currentPage) : []
+            });
+
+            if (totalPages > 1) {
+                const collector = message.createMessageComponentCollector({
+                    componentType: ComponentType.Button,
+                    time: 60000
+                });
+
+                collector.on('collect', async (i) => {
+                    if (i.user.id !== interaction.user.id) {
+                        return i.reply({ content: 'Bu butonları sadece komutu kullanan kişi kullanabilir.', ephemeral: true });
+                    }
+
+                    if (i.customId === 'stats_prev') {
+                        if (currentPage > 1) currentPage--;
+                    } else if (i.customId === 'stats_next') {
+                        if (currentPage < totalPages) currentPage++;
+                    }
+
+                    await i.deferUpdate();
+
+                    const newData = getPageData(currentPage);
+                    const newImage = await generateStatsImage(newData, currentPage, interaction.client);
+                    const newAttachment = new AttachmentBuilder(newImage, { name: 'stats.png' });
+
+                    await interaction.editReply({
+                        content: `**Ticket İstatistikleri - Sayfa ${currentPage}/${totalPages}**`,
+                        files: [newAttachment],
+                        components: generateComponents(currentPage)
+                    });
+                });
+
+                collector.on('end', () => {
+                    interaction.editReply({ components: [] }).catch(() => { });
+                });
             }
-
-            embed.setDescription(description);
-
-            await interaction.editReply({ embeds: [embed] });
 
         } catch (error) {
             console.error('İstatistik hatası:', error);
