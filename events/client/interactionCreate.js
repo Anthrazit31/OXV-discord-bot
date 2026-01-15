@@ -458,6 +458,10 @@ module.exports = {
                 ticket.claimedBy = interaction.user.id;
                 await ticket.save();
 
+                // İstatistik Ekle
+                const StatsManager = require('../../utils/statsManager');
+                StatsManager.addTicketClaim(interaction.user.id);
+
                 // Embed Güncelle (Yetkili Ekle)
                 const msg = interaction.message;
                 const embed = EmbedBuilder.from(msg.embeds[0]);

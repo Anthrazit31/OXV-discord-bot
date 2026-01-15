@@ -166,6 +166,10 @@ module.exports = {
             });
             await newTeam.save();
 
+            // İstatistik Ekle
+            const StatsManager = require('../../utils/statsManager');
+            StatsManager.addTeamCreation(interaction.user.id, teamName);
+
             // KONTROL PANELİNİ KANALA GÖNDER
             try {
                 const memberList = 'Ekipte henüz üye yok.';

@@ -23,9 +23,11 @@ function drawRoundedRect(ctx, x, y, width, height, radius) {
  * @param {Array} currentStats - Array of 10 users for the current page.
  * @param {number} page - Current page number (1-based).
  * @param {Object} client - Discord client instance.
+ * @param {string} title - The title of the leaderboard.
+ * @param {string} countLabel - The label for the count (e.g., "claim", "ekip").
  * @returns {Buffer} - PNG Image Buffer.
  */
-async function generateStatsImage(currentStats, page, client) {
+async function generateStatsImage(currentStats, page, client, title, countLabel) {
     const width = 1000;
     const height = 500; // Adjust as needed
     const canvas = createCanvas(width, height);
@@ -39,7 +41,7 @@ async function generateStatsImage(currentStats, page, client) {
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 32px Sans'; // Use system font or register one
     ctx.textAlign = 'center';
-    ctx.fillText('EN FAZLA TICKETLA İLGİLENEN KULLANICILAR', width / 2, 50);
+    ctx.fillText(title || 'LİDER TABLOSU', width / 2, 50);
 
     // Columns Configuration
     const colWidth = 480;
@@ -104,7 +106,7 @@ async function generateStatsImage(currentStats, page, client) {
         // Draw Ticket Count
         ctx.fillStyle = '#aaaaaa';
         ctx.font = '16px Sans';
-        ctx.fillText(`${stat.count} claim`, colX + 80, y + 55);
+        ctx.fillText(`${stat.count} ${countLabel}`, colX + 80, y + 55);
 
         // Draw Rank #
         ctx.fillStyle = i < 3 && page === 1 ? '#ffcc00' : '#ffffff'; // Top 3 logic for first page only? Or top 3 globally. Top 3 globally is better.

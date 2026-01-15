@@ -43,6 +43,10 @@ module.exports = {
         // 7. Update Checker
         const { checkUpdates } = require('../../utils/updateAnnouncer');
         checkUpdates(client);
+
+        // 8. Stats Manager Init (Sync JSONs)
+        const StatsManager = require('../../utils/statsManager');
+        await StatsManager.init();
     },
 };
 
