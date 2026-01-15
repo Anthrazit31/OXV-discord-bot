@@ -39,6 +39,7 @@ class ClientManager {
             client.isMain = isMain;
             client.workerId = i;
             client.config = config;
+            client.token = token; // Store token for later login
 
             // Shared Collections (Optional: Main client might need full command list)
             if (isMain) {
@@ -46,20 +47,25 @@ class ClientManager {
                 this.mainClient = client;
             }
 
-            // Login
-            try {
-                console.log(chalk.blue(`[ClientManager] Attempting login for Client ${i}...`));
-                await client.login(token);
-                console.log(chalk.green(`[Client ${i}] ${isMain ? '(MAIN) ' : ''}Logged in as ${client.user.tag}`));
-                this.clients.push(client);
-
-                // --- VOICE CONNECTION REMOVED (Handled by ready.js for Main Bot only) ---
-            } catch (err) {
-                console.error(chalk.red(`[Client ${i}] Failed to login: ${err.message}`));
-            }
+            this.clients.push(client);
         }
 
-        console.log(chalk.blue(`[ClientManager] Total active clients: ${this.clients.length}`));
+        console.log(chalk.blue(`[ClientManager] Clients initialized. Waiting for login...`));
+    }
+
+    /**
+     * Logs in all initialized clients.
+     */
+    async loginAll() {
+        console.log(chalk.blue(`[ClientManager] Logging in ${this.clients.length} clients...`));
+        for (const client of this.clients) {
+            try {
+                await client.login(client.token);
+                console.log(chalk.green(`[Client ${client.workerId}] ${client.isMain ? '(MAIN) ' : ''}Logged in as ${client.user.tag}`));
+            } catch (err) {
+                console.error(chalk.red(`[Client ${client.workerId}] Failed to login: ${err.message}`));
+            }
+        }
     }
 
     /**

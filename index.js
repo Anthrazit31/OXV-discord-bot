@@ -33,11 +33,14 @@ const initBot = async () => {
     }
 
     // 2. Load Handlers ONLY for Main Client (Interactions, Events)
-    // Workers don't need to listen to interactions, they just execute tasks.
+    // **CRITICAL FIX**: Listeners must be attached BEFORE login to catch 'ready' event.
     await loadHandlers(mainClient);
 
     // 3. Webhook Server (Auto-Update)
     require('./utils/webhookServer')(mainClient);
+
+    // 4. Log in all clients
+    await ClientManager.loginAll();
 
     // 4. MongoDB Bağlantısı
     mongoose.set('strictQuery', false);
