@@ -38,6 +38,9 @@ module.exports = {
             }
 
             // Audit Log Kontrolü (Member Disconnect)
+            // Race condition önlemek için kısa bir bekleme ekliyoruz
+            await new Promise(r => setTimeout(r, 2000));
+
             let executor = null;
             try {
                 const auditLogs = await guild.fetchAuditLogs({
@@ -45,7 +48,7 @@ module.exports = {
                     type: AuditLogEvent.MemberDisconnect,
                 });
                 const entry = auditLogs.entries.first();
-                if (entry && entry.target && entry.target.id === member.id && (now - entry.createdTimestamp) < 5000) {
+                if (entry && entry.target && entry.target.id === member.id && (now - entry.createdTimestamp) < 10000) { // Süreyi 10sn yaptım
                     executor = entry.executor;
                 }
             } catch (e) { console.error('Voice Audit Log Error:', e); }
@@ -80,6 +83,9 @@ module.exports = {
             voiceJoinTimes.set(member.id, now); // Reset time for new channel
 
             // Audit Log Kontrolü (Member Move)
+            // Race condition önlemek için kısa bir bekleme ekliyoruz
+            await new Promise(r => setTimeout(r, 2000));
+
             let executor = null;
             try {
                 const auditLogs = await guild.fetchAuditLogs({
@@ -87,7 +93,7 @@ module.exports = {
                     type: AuditLogEvent.MemberMove,
                 });
                 const entry = auditLogs.entries.first();
-                if (entry && entry.target && entry.target.id === member.id && (now - entry.createdTimestamp) < 5000) {
+                if (entry && entry.target && entry.target.id === member.id && (now - entry.createdTimestamp) < 10000) { // Süreyi 10sn yaptım
                     executor = entry.executor;
                 }
             } catch (e) { console.error('Voice Audit Log Error:', e); }
