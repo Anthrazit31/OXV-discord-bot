@@ -8,9 +8,9 @@ module.exports = {
         .setDescription('Yetkililerin ticket devralma istatistiklerini gösterir.'),
 
     async execute(interaction) {
-        await interaction.deferReply();
-
         try {
+            await interaction.deferReply();
+
             // Veritabanından tüm ticketları çek
             const stats = await Ticket.aggregate([
                 { $match: { claimedBy: { $exists: true, $ne: null } } },
