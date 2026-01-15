@@ -113,62 +113,61 @@ module.exports = {
                 ]
             });
         }
-    }
         // 4. Server Mute/Deaf Değişiklikleri
-        else if(oldState.serverMute !== newState.serverMute || oldState.serverDeaf !== newState.serverDeaf) {
-    const channel = newState.channel || oldState.channel;
-    if (!channel) return; // Kanal yoksa log atamayız
+        else if (oldState.serverMute !== newState.serverMute || oldState.serverDeaf !== newState.serverDeaf) {
+            const channel = newState.channel || oldState.channel;
+            if (!channel) return; // Kanal yoksa log atamayız
 
-    let actionTyp = '';
-    let isAdd = false;
-    let logTitle = '';
-    let logColor = config.colors.warning;
+            let actionTyp = '';
+            let isAdd = false;
+            let logTitle = '';
+            let logColor = config.colors.warning;
 
-    if (oldState.serverMute !== newState.serverMute) {
-        actionTyp = 'Mute';
-        isAdd = newState.serverMute;
-        logTitle = isAdd ? 'Ses Susturuldu' : 'Susturma Kaldırıldı';
-        logColor = isAdd ? config.colors.error : config.colors.success; // Kırmızı (ceza) / Yeşil (kaldırma)
-    } else {
-        actionTyp = 'Deaf';
-        isAdd = newState.serverDeaf;
-        logTitle = isAdd ? 'Sağırlaştırıldı' : 'Sağırlaştırma Kaldırıldı';
-        logColor = isAdd ? config.colors.error : config.colors.success;
-    }
-
-    // Audit Log Kontrolü
-    await new Promise(r => setTimeout(r, 2000));
-    let executor = null;
-    try {
-        const auditLogs = await guild.fetchAuditLogs({
-            limit: 1,
-            type: AuditLogEvent.MemberUpdate,
-        });
-        const entry = auditLogs.entries.first();
-        // Check if target matches and change exists
-        if (entry && entry.target && entry.target.id === member.id && (now - entry.createdTimestamp) < 10000) {
-            const changeKey = actionTyp === 'Mute' ? 'mute' : 'deaf';
-            const change = entry.changes.find(c => c.key === changeKey);
-            if (change) {
-                executor = entry.executor;
+            if (oldState.serverMute !== newState.serverMute) {
+                actionTyp = 'Mute';
+                isAdd = newState.serverMute;
+                logTitle = isAdd ? 'Ses Susturuldu' : 'Susturma Kaldırıldı';
+                logColor = isAdd ? config.colors.error : config.colors.success; // Kırmızı (ceza) / Yeşil (kaldırma)
+            } else {
+                actionTyp = 'Deaf';
+                isAdd = newState.serverDeaf;
+                logTitle = isAdd ? 'Sağırlaştırıldı' : 'Sağırlaştırma Kaldırıldı';
+                logColor = isAdd ? config.colors.error : config.colors.success;
             }
+
+            // Audit Log Kontrolü
+            await new Promise(r => setTimeout(r, 2000));
+            let executor = null;
+            try {
+                const auditLogs = await guild.fetchAuditLogs({
+                    limit: 1,
+                    type: AuditLogEvent.MemberUpdate,
+                });
+                const entry = auditLogs.entries.first();
+                // Check if target matches and change exists
+                if (entry && entry.target && entry.target.id === member.id && (now - entry.createdTimestamp) < 10000) {
+                    const changeKey = actionTyp === 'Mute' ? 'mute' : 'deaf';
+                    const change = entry.changes.find(c => c.key === changeKey);
+                    if (change) {
+                        executor = entry.executor;
+                    }
+                }
+            } catch (e) { console.error('Voice Mute/Deaf Audit Log Error:', e); }
+
+            const description = executor
+                ? `**${member}**, **${executor}** tarafından ${newState.channel.name} kanalında **${logTitle}**.`
+                : `**${member}**, ${newState.channel.name} kanalında **${logTitle}** (Yetkili bulunamadı veya bot işlemi).`;
+
+            Logger.log(guild, 'voice', {
+                color: logColor,
+                author: { name: member.user.tag, iconURL: member.user.displayAvatarURL() },
+                description: description,
+                fields: [
+                    { name: 'Kanal', value: `${channel.name}`, inline: true },
+                    { name: 'Durum', value: isAdd ? 'Aktif' : 'Pasif', inline: true }
+                ],
+                footer: { text: `Kanal ID: ${channel.id}` }
+            });
         }
-    } catch (e) { console.error('Voice Mute/Deaf Audit Log Error:', e); }
-
-    const description = executor
-        ? `**${member}**, **${executor}** tarafından ${newState.channel.name} kanalında **${logTitle}**.`
-        : `**${member}**, ${newState.channel.name} kanalında **${logTitle}** (Yetkili bulunamadı veya bot işlemi).`;
-
-    Logger.log(guild, 'voice', {
-        color: logColor,
-        author: { name: member.user.tag, iconURL: member.user.displayAvatarURL() },
-        description: description,
-        fields: [
-            { name: 'Kanal', value: `${channel.name}`, inline: true },
-            { name: 'Durum', value: isAdd ? 'Aktif' : 'Pasif', inline: true }
-        ],
-        footer: { text: `Kanal ID: ${channel.id}` }
-    });
-}
     },
 };
