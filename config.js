@@ -97,8 +97,8 @@ module.exports = {
             invite: { name: '', webhook: 'https://discord.com/api/webhooks/1456710021806166270/KBQXlb8GsJR5dI3CtY2DPAwVYk9jfWIslrAsIu8zx5wKrU0oO8mPtzPatcjjlxHtTgUM' },
             voice: { name: '', webhook: 'https://discord.com/api/webhooks/1456710072355913842/MUkYqfcGQfS28EBOAbrnpgiIR1J7p-kW5lw04cfPANryTPwhaLPLkIkiZGrj-0jBLVwO' },
             message: { name: '', webhook: 'https://discord.com/api/webhooks/1456710109441949798/b_u8icUa55vJnt50QcuIHitbhGTh2MbnUD_6fIcZu0Ml7BPncm-HteFhv_5134deCygl' },
-            role: { name: '', webhook: 'https://discord.com/api/webhooks/1456710147442475175/KM29-zELqLwffug-xu9JxcHQAZSZtYd297MViJ_gwcIeCfMhiT5S5Ft2xBmBVsbF-SLC' },
-            command: { name: '', webhook: 'https://discord.com/api/webhooks/1456710184763129939/ca-sqU9HrGDGYGC_7eEHv5AIzVslcfMjOQINVWsg6hPt90MkGGU5IkcSynENmHoge8Il' },
+            role: { name: '', webhook: 'https://discord.com/api/webhooks/1456710147442475175/KM29-zELqLwffug-xu9JxcHQAZSZtYd297MViJ_gwcIeCfMhiT5S5Ft2xBmBVsbF-SLC' }, // Rol Al/Ver işlemleri
+            command: { name: '', webhook: 'https://discord.com/api/webhooks/1456710184763129939/ca-sqU9HrGDGYGC_7eEHv5AIzVslcfMjOQINVWsg6hPt90MkGGU5IkcSynENmHoge8Il' }, // Komut kullanım logları
             ban: { name: '', webhook: 'https://discord.com/api/webhooks/1456710231248601214/fxG_bA35jL2vj3fXXUDwna-L4xHewdtDFdCfceQFNpOVhz_079cv8aOLKEEICII_sdVg' },
             kick: { name: '', webhook: 'https://discord.com/api/webhooks/1456710266858377471/7-vqqTNJJBO2dMMwBUP6YEIa952JDkYYt8CKESA2lusthW2Z-umzL-MiHroq8s7n7nFB' }, // Kick durumu memberRemove ile loglanır
             channel: { name: '', webhook: 'https://discord.com/api/webhooks/1456710326094532757/fhVw2OwwWsQYZgqgdVkocP2f-s7ZVgnNWeHgymRCGwyk6CZyIezf_tCrIdxa8qE3s9Gh' }, // Oda oluşturma/silme
@@ -117,7 +117,8 @@ module.exports = {
             staffTicket: { name: '', webhook: 'https://discord.com/api/webhooks/1456710887351255276/2GU0eVjTsLePyD4rCxZd9zDqEJQB1_rREiecjSqVlWX0q3zadUb70O2baJJbkn3VtX5y' },
             yetkiliMulakat: { name: '', webhook: 'https://discord.com/api/webhooks/1456710927066988777/Bm2nxcOo0CPDiYBuR9EHiPutfjPxfgLQ8LtGuWdxvrrg8OuQs7NppijIRC7pKZ7bmjBx' },
             clear: { name: '', webhook: 'https://discord.com/api/webhooks/1456710965813973183/vrNeI5IVGcMPWK4FBIXlHsAr51uWSDViZkX-lFp9OGrA1f4e0mpfK8xiN6qmc4a8J5Qj' },
-            profanity: { name: '', webhook: 'https://discord.com/api/webhooks/1456726776926699697/AH20HjPUwY-rLMkrubDRnOWqzFuEe-ZiEbjH_LpZR1mZHMy4zr5R7vN5hg45hF4R7JPU' }
+            profanity: { name: '', webhook: 'https://discord.com/api/webhooks/1456726776926699697/AH20HjPUwY-rLMkrubDRnOWqzFuEe-ZiEbjH_LpZR1mZHMy4zr5R7vN5hg45hF4R7JPU' },
+            transcript: { name: '', webhook: 'https://discord.com/api/webhooks/1461214582260629594/55V8uNxulHRp427TBsiSZz_rpdYHpmY9WZzuiB7jZiFxKPLC2omP2vuDjDEHIpW416PO' } // Transcript & HTML Dökümler
         }
     },
 

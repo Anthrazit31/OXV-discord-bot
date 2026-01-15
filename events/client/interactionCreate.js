@@ -11,6 +11,8 @@ module.exports = {
     name: 'interactionCreate',
     async execute(interaction, client) {
         const { isGuardEnabled } = require('../../utils/protectionManager');
+        const { generateTranscript, createLogEmbed } = require('../../utils/transcriptGenerator');
+        const { AttachmentBuilder, WebhookClient } = require('discord.js');
 
         // --- CHAT INPUT COMMANDS (SLASH COMMANDS) ---
         if (interaction.isChatInputCommand()) {
@@ -49,6 +51,28 @@ module.exports = {
                 } else {
                     console.error(`Komut yapısı hatalı: ${interaction.commandName}`);
                 }
+
+                // COMMAND LOGGING
+                try {
+                    const options = interaction.options.data.map(opt => {
+                        let val = opt.value;
+                        if (opt.user) val = `${opt.user.tag} (${opt.user.id})`;
+                        else if (opt.role) val = `${opt.role.name} (${opt.role.id})`;
+                        else if (opt.channel) val = `${opt.channel.name} (${opt.channel.id})`;
+                        return `${opt.name}: ${val}`;
+                    }).join(', ');
+
+                    Logger.log(interaction.guild, 'command', {
+                        color: config.colors.info,
+                        title: 'Komut Kullanıldı',
+                        description: `${interaction.user} tarafından **/${interaction.commandName}** komutu kullanıldı.`,
+                        fields: [
+                            { name: 'Kullanıcı', value: `${interaction.user.tag} (${interaction.user.id})`, inline: true },
+                            { name: 'Kanal', value: `${interaction.channel.name}`, inline: true },
+                            { name: 'Detaylar', value: options || 'Detay Yok', inline: false }
+                        ]
+                    });
+                } catch (e) { console.error('Command Log Error:', e); }
             } catch (error) {
                 console.error(error);
                 if (!interaction.replied && !interaction.deferred)
@@ -539,29 +563,45 @@ module.exports = {
 
                 // TICKET LOG: KAPATMA & TRANSCRIPT
                 try {
-                    // Mesajları Çek (Limit: 100 - İstenirse artırılabilir)
+                    // Mesajları Çek (Limit: 500)
                     const messages = await interaction.channel.messages.fetch({ limit: 100 });
-                    const transcript = messages.reverse().map(m => `[${m.createdAt.toLocaleString()}] ${m.author.tag}: ${m.content} ${m.attachments.size > 0 ? '(Görsel/Dosya)' : ''}`).join('\n');
 
-                    const buffer = Buffer.from(transcript, 'utf-8');
-                    const transcriptFile = { attachment: buffer, name: `ticket-log-${interaction.channel.name}.txt` };
+                    // HTML Transcript
+                    const html = generateTranscript(interaction.channel, messages);
+                    const buffer = Buffer.from(html, 'utf-8');
+                    const transcriptFile = new AttachmentBuilder(buffer, { name: `transcript-ticket-${interaction.channel.name}.html` });
 
                     const logChannelId = config.logs.channels.ticket;
-                    const logChannel = interaction.guild.channels.cache.find(c => c.name === logChannelId || c.id === logChannelId);
+                    // Log config bir nesne olabilir { name: '', webhook: '' } veya string ID
 
-                    if (logChannel) {
-                        const closeEmbed = new EmbedBuilder()
-                            .setColor(config.colors.error)
-                            .setTitle('Ticket Kapatıldı')
-                            .setDescription(`${interaction.user} tarafından ticket kapatıldı.`)
-                            .addFields(
-                                { name: 'Kanal', value: `${interaction.channel.name}`, inline: true },
-                                { name: 'Kapatan', value: `${interaction.user.tag}`, inline: true }
-                            )
-                            .setTimestamp();
+                    const embed = createLogEmbed(
+                        '🎫 Ticket Kapatıldı',
+                        `${interaction.user} (\`${interaction.user.id}\`)`,
+                        `Kanal: ${interaction.channel.name}`,
+                        interaction.channel.name,
+                        `Mesaj Sayısı: ${messages.size}`,
+                        `Kapanış Tarihi: <t:${Math.floor(Date.now() / 1000)}:R>`
+                    ).setColor(config.colors.error);
 
-                        await logChannel.send({ embeds: [closeEmbed], files: [transcriptFile] });
+                    // Webhook Check
+                    if (logChannelId && typeof logChannelId === 'object' && logChannelId.webhook) {
+                        const webhookClient = new WebhookClient({ url: logChannelId.webhook });
+                        await webhookClient.send({ embeds: [embed], files: [transcriptFile] });
                     }
+                    // Fallback to Channel send if object has name or if it is a string ID (old config)
+                    else {
+                        let logChannel;
+                        if (typeof logChannelId === 'object' && logChannelId.name) {
+                            logChannel = interaction.guild.channels.cache.find(c => c.name === logChannelId.name);
+                        } else if (typeof logChannelId === 'string') {
+                            logChannel = interaction.guild.channels.cache.get(logChannelId) || interaction.guild.channels.cache.find(c => c.name === logChannelId);
+                        }
+
+                        if (logChannel) {
+                            await logChannel.send({ embeds: [embed], files: [transcriptFile] });
+                        }
+                    }
+
                 } catch (e) {
                     console.error('Transcript hatası:', e);
                 }
@@ -621,12 +661,28 @@ module.exports = {
                 }
 
                 // Bildirim kanalına mesaj gönder
-                const logChannel = interaction.guild.channels.cache.get(config.moderation.whitelistLogChannel);
-
                 if (logChannel) {
                     await logChannel.send({
                         content: `${targetUser} Whitelist başvurunuz **${reason}** nedeniyle reddedilmiştir, lütfen başvurunuzu gözden geçirerek tekrardan atınız. ${config.emojis.applicationDenied}`
                     });
+                }
+
+                // LOG TO WHITELIST CHANNEL
+                const { createLogEmbed } = require('../../utils/transcriptGenerator');
+                const { WebhookClient } = require('discord.js');
+                const whitelistLogConfig = config.logs.channels.whitelist;
+
+                if (whitelistLogConfig && whitelistLogConfig.webhook) {
+                    const webhookClient = new WebhookClient({ url: whitelistLogConfig.webhook });
+                    const logEmbed = createLogEmbed(
+                        'Whitelist Reddedildi',
+                        `${interaction.user} (\`${interaction.user.id}\`)`,
+                        `${targetUser} (\`${targetUser.id}\`)`,
+                        null,
+                        `Sebep: ${reason}`
+                    ).setColor(config.colors.error);
+
+                    await webhookClient.send({ embeds: [logEmbed] });
                 }
 
                 await interaction.reply({
@@ -933,13 +989,42 @@ module.exports = {
 
                     await Team.deleteOne({ _id: team._id });
 
-                    // TEAM LOG: EKIP SILME
+                    // TEAM LOG: EKIP SILME & TRANSCRIPT
                     Logger.log(interaction.guild, 'team', {
                         color: config.colors.error,
                         fields: [
                             { name: 'Silen Yönetici', value: `${interaction.user}`, inline: true }
                         ]
                     });
+
+                    // Channel Transcript before delete
+                    try {
+                        // Kanal silinmeden hemen önce çekildi
+                        if (channel && channel.isTextBased()) { // channel was fetched above
+                            const messages = await channel.messages.fetch({ limit: 100 }).catch(() => new Map()); // Silinmiş olabilir
+                            if (messages.size > 0) {
+                                const html = generateTranscript(channel, messages);
+                                const buffer = Buffer.from(html, 'utf-8');
+                                const transcriptFile = new AttachmentBuilder(buffer, { name: `transcript-team-${team.teamName}.html` });
+
+                                const logConfig = config.logs.channels.team;
+                                const embed = createLogEmbed(
+                                    '🗑️ Ekip Silindi',
+                                    `${interaction.user} (\`${interaction.user.id}\`)`,
+                                    `Ekip: ${team.teamName}`,
+                                    channel ? channel.name : 'Silindi',
+                                    `Silinen Mesaj Sayısı: ${messages.size}`
+                                ).setColor(config.colors.error);
+
+                                if (logConfig && logConfig.webhook) {
+                                    const webhookClient = new WebhookClient({ url: logConfig.webhook });
+                                    await webhookClient.send({ embeds: [embed], files: [transcriptFile] });
+                                }
+                            }
+                        }
+                    } catch (err) {
+                        console.error('Ekip silme transcript hatası:', err);
+                    }
                     if (!isSameChannel) {
                         return interaction.editReply({ content: `${config.emojis.trash} **${team.teamName.toUpperCase()}** ekibi, odası ve rolü başarıyla silindi.` }).catch(() => { });
                     } else {

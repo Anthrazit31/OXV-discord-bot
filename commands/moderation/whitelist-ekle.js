@@ -66,6 +66,24 @@ module.exports = {
                 content: `✅ ${targetUser} başarıyla whitelist'e eklendi.${nameChangeStatus}`
             });
 
+            // LOG
+            const { createLogEmbed } = require('../../utils/transcriptGenerator');
+            const { WebhookClient } = require('discord.js');
+            const logConfig = config.logs.channels.whitelist;
+
+            if (logConfig && logConfig.webhook) {
+                const webhookClient = new WebhookClient({ url: logConfig.webhook });
+                const logEmbed = createLogEmbed(
+                    'Whitelist Eklendi',
+                    `${interaction.user} (\`${interaction.user.id}\`)`,
+                    `${targetUser} (\`${targetUser.id}\`)`,
+                    null, // Channel irrelevant
+                    `Rol Verildi: ${whitelistRole.name}`
+                ).setColor(config.colors.success);
+
+                await webhookClient.send({ embeds: [logEmbed] });
+            }
+
         } catch (error) {
             console.error('Whitelist Ekle hatası:', error);
             await interaction.editReply({

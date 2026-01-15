@@ -90,7 +90,22 @@ module.exports = {
             await interaction.reply({ embeds: [embed] });
 
             // LOG
-            // İsterseniz log sistemine de entegre edebilirsiniz (Log webhook'u varsa)
+            const logConfig = config.logs.channels.role;
+            if (logConfig && logConfig.webhook) {
+                const { createLogEmbed } = require('../../utils/transcriptGenerator');
+                const { WebhookClient } = require('discord.js');
+                const webhookClient = new WebhookClient({ url: logConfig.webhook });
+
+                const logEmbed = createLogEmbed(
+                    'Rol Verildi',
+                    `${executor} (\`${executor.id}\`)`,
+                    `${targetUser} (\`${targetUser.id}\`)`,
+                    null,
+                    `Verilen Rol: ${targetRole.name} (\`${targetRole.id}\`)`
+                ).setColor(config.colors.success);
+
+                await webhookClient.send({ embeds: [logEmbed] });
+            }
 
         } catch (error) {
             console.error(error);

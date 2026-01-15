@@ -1,5 +1,23 @@
 [
     {
+        "version": "1.6.0",
+        "title": "📜 Kapsamlı Log ve Transcript Sistemi v1.6.0",
+        "description": "Tüm sistemler için detaylı loglama, HTML transcript, ses istatistikleri ve davet takibi eklendi.",
+        "date": "2026-01-15",
+        "features": [
+            "📜 **Gelişmiş HTML Transcript:** Sohbet geçmişlerinin okunabilir HTML dosyası olarak yedeklenmesi sağlandı.",
+            "🔹 **Entegrasyonlar:** Ticket kapatıldığında, Ekip silindiğinde ve `/clear` komutu kullanıldığında otomatik transcript oluşturulur.",
+            "🔹 **Manuel Kullanım:** Bot sahiplerine özel `/transcript` komutu ile istenilen kanalın yedeği alınabilir.",
+            "📊 **Detaylı Rol Log:** `/rolal` ve `/rolver` komutları artık sadece işlem sonucunu değil; İşlemi Yapan, Hedef Kullanıcı ve Rol detaylarını ayrı log kanalına detaylı embed olarak gönderiyor.",
+            "🎙️ **Ses İstatistikleri & Süre Takibi:** Kullanıcıların ses kanallarındaki aktiviteleri takip ediliyor.",
+            "🔹 **Süre Hesabı:** Odadan ayrılırken veya oda değiştirirken ne kadar süre kaldığı hesaplanıp loglanıyor (Örn: 2 saat, 15 dakika).",
+            "📨 **Davet (Invite) Takibi:** Sunucuya yeni katılan üyelerin kim tarafından, hangi kodla davet edildiği tespit edilip loglanıyor.",
+            "📝 **Whitelist Başvuru Logları:** Whitelist başvurularının onaylanması veya reddedilmesi (Red sebebiyle birlikte) kayıt altına alınıyor.",
+            "💻 **Global Komut Log:** Sunucuda kullanılan **tüm** slash komutları, kimin kullandığı, hangi kanalda kullandığı ve **girilen tüm parametreler** ile birlikte `command` log kanalına detaylıca işleniyor."
+        ],
+        "footer": "Tam Denetim, Güvenlik ve Şeffaflık"
+    },
+    {
         "version": "1.5.2",
         "title": "🛡️ İsim Onay ve Koruma Sistemi Güncellemesi v1.5.2",
         "description": "İsim onay sistemi rol mantığı düzeltildi ve koruma sistemleri için muafiyet ayarları esnetildi.",
