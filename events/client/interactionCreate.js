@@ -1011,7 +1011,7 @@ module.exports = {
                             messageCount = messages.size;
 
                             if (messageCount > 0) {
-                                const html = generateTranscript(channel, messages);
+                                const html = await generateTranscript(channel, messages);
                                 const buffer = Buffer.from(html, 'utf-8');
                                 transcriptFile = new AttachmentBuilder(buffer, { name: `transcript-team-${team.teamName}.html` });
                             }
