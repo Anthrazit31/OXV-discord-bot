@@ -43,7 +43,7 @@ module.exports = {
             }
 
             // Transcript oluştur
-            const html = generateTranscript(channel, messages);
+            const html = await generateTranscript(channel, messages);
             const buffer = Buffer.from(html, 'utf-8');
             const attachment = new AttachmentBuilder(buffer, { name: `transcript-${channel.name}.html` });
 

@@ -47,7 +47,7 @@ module.exports = {
                 const { generateTranscript, createLogEmbed } = require('../../utils/transcriptGenerator');
                 const { AttachmentBuilder, WebhookClient } = require('discord.js');
 
-                const html = generateTranscript(interaction.channel, deletedMessages);
+                const html = await generateTranscript(interaction.channel, deletedMessages);
                 const buffer = Buffer.from(html, 'utf-8');
                 const attachment = new AttachmentBuilder(buffer, { name: `transcript-clear-${interaction.channel.name}.html` });
 

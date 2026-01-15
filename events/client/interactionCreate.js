@@ -567,7 +567,7 @@ module.exports = {
                     const messages = await interaction.channel.messages.fetch({ limit: 100 });
 
                     // HTML Transcript
-                    const html = generateTranscript(interaction.channel, messages);
+                    const html = await generateTranscript(interaction.channel, messages);
                     const buffer = Buffer.from(html, 'utf-8');
                     const transcriptFile = new AttachmentBuilder(buffer, { name: `transcript-ticket-${interaction.channel.name}.html` });
 
