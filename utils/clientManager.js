@@ -65,10 +65,10 @@ class ClientManager {
                                     channelId: channel.id,
                                     guildId: channel.guild.id,
                                     adapterCreator: channel.guild.voiceAdapterCreator,
-                                    selfDeaf: !isMain, // Main bot listening (false), Workers deafened (true)
-                                    selfMute: false
+                                    selfDeaf: !isMain, // Main: Listening (False), Workers: Deafened (True)
+                                    selfMute: true // All bots muted to prevent noise
                                 });
-                                console.log(chalk.green(`[Client ${i}] Voice connected: ${channel.name} (${isMain ? 'Listening' : 'Deafened'})`));
+                                console.log(chalk.green(`[Client ${i}] Voice connected: ${channel.name} (Muted, ${isMain ? 'Listening' : 'Deafened'})`));
                             } else {
                                 console.log(chalk.yellow(`[Client ${i}] Voice channel not found.`));
                             }
