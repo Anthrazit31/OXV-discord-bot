@@ -52,6 +52,11 @@ module.exports = {
             files: ['./assets/banner.png']
         });
 
+        // 📝 BURAYI DÜZENLE: Embed'in altına atılacak mesaj
+        await interaction.channel.send({
+            content: "|| @everyone || **Donate Ticket sistemine hoş geldiniz! Detaylı bilgi için yukarıdaki menüyü kullanabilirsiniz./n Lütfen ticket açmadan önce donate su**"
+        });
+
         await interaction.editReply({ content: 'Donate ticket paneli başarıyla gönderildi!' });
     }
 };
