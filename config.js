@@ -12,8 +12,8 @@ module.exports = {
     tokens: [
         process.env.TOKEN, // Main Token (Default)
         "MTQ2MTIzMTIwNjM1MDg1MjEzOA.G4RSXX.uozAw8GIVTEpZ_6qPqvd3MZOS5wD4ZqbrelE1U",
-        "MTQ2MTIzMjQyODgwMTcyNDU0Mg.GJxqwy._rhn31JeJyozL3sQOtELj9JZysJKHzY1TEDMR0",
-        "MTQ2MTIzMjk0NDMxNTI0MDUyOA.GC4MRy.29p1ol3eAwEkO8ZpihR5kIJvaC3P_UaI-nilVk",
+        "MTQ2MTIzMjQyODgwMTcyNDU0Mg.GKFydP.j86MH_2ZXvmiNMWiIWpKAPHRIkEavgEnr4TDvg",
+        "MTQ2MTIzMjk0NDMxNTI0MDUyOA.GqRhzl.pcdqfDE3xTZjFrVasDkLQJ90uJ5LLm_aelXo6A",
         "MTQ2MTIzMzYyOTk0OTcyMjY0Ng.Gyz4aH.jvEew-X_HJ18twquYg39hkTRxGsO0GaBQdPSOM"
     ],
     mongoURI: process.env.MONGO_URI,
