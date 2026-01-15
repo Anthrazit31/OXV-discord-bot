@@ -998,8 +998,52 @@ module.exports = {
             if (action === 'delete') {
                 try {
                     const isSameChannel = interaction.channelId === team.channelId;
-
                     const channel = interaction.guild.channels.cache.get(team.channelId);
+
+                    // LOG VE TRANSCRIPT (Kanal silinmeden önce alınıp gönderilmeli)
+                    try {
+                        let transcriptFile = null;
+                        let messageCount = 0;
+
+                        // Transcript Oluşturma
+                        if (channel && channel.isTextBased()) {
+                            const messages = await channel.messages.fetch({ limit: 100 }).catch(() => new Map());
+                            messageCount = messages.size;
+
+                            if (messageCount > 0) {
+                                const html = generateTranscript(channel, messages);
+                                const buffer = Buffer.from(html, 'utf-8');
+                                transcriptFile = new AttachmentBuilder(buffer, { name: `transcript-team-${team.teamName}.html` });
+                            }
+                        }
+
+                        // Log Embed Oluşturma
+                        const logConfig = config.logs.channels.team;
+                        const embed = createLogEmbed(
+                            '🗑️ Ekip Silindi',
+                            `${interaction.user} (\`${interaction.user.id}\`)`,
+                            `Ekip: ${team.teamName}`,
+                            channel ? channel.name : 'Bulunamadı/Silinmiş',
+                            `Silinen Mesaj Sayısı: ${messageCount}`
+                        ).setColor(config.colors.error);
+
+                        // Log Gönderme
+                        if (logConfig && logConfig.webhook) {
+                            const webhookClient = new WebhookClient({ url: logConfig.webhook });
+                            const payload = { embeds: [embed] };
+                            if (transcriptFile) payload.files = [transcriptFile];
+
+                            await webhookClient.send(payload);
+                        } else {
+                            // Fallback (opsiyonel, genelde webhook kullanılır ama config'de sadece isim varsa)
+                            console.log('Team Log webhook tanımlı değil.');
+                        }
+
+                    } catch (err) {
+                        console.error('Ekip silme transcript/log hatası:', err);
+                    }
+
+                    // SİLME İŞLEMLERİ
                     if (channel) await channel.delete().catch(() => { });
 
                     const role = interaction.guild.roles.cache.get(team.roleId);
@@ -1007,42 +1051,6 @@ module.exports = {
 
                     await Team.deleteOne({ _id: team._id });
 
-                    // TEAM LOG: EKIP SILME & TRANSCRIPT
-                    Logger.log(interaction.guild, 'team', {
-                        color: config.colors.error,
-                        fields: [
-                            { name: 'Silen Yönetici', value: `${interaction.user}`, inline: true }
-                        ]
-                    });
-
-                    // Channel Transcript before delete
-                    try {
-                        // Kanal silinmeden hemen önce çekildi
-                        if (channel && channel.isTextBased()) { // channel was fetched above
-                            const messages = await channel.messages.fetch({ limit: 100 }).catch(() => new Map()); // Silinmiş olabilir
-                            if (messages.size > 0) {
-                                const html = generateTranscript(channel, messages);
-                                const buffer = Buffer.from(html, 'utf-8');
-                                const transcriptFile = new AttachmentBuilder(buffer, { name: `transcript-team-${team.teamName}.html` });
-
-                                const logConfig = config.logs.channels.team;
-                                const embed = createLogEmbed(
-                                    '🗑️ Ekip Silindi',
-                                    `${interaction.user} (\`${interaction.user.id}\`)`,
-                                    `Ekip: ${team.teamName}`,
-                                    channel ? channel.name : 'Silindi',
-                                    `Silinen Mesaj Sayısı: ${messages.size}`
-                                ).setColor(config.colors.error);
-
-                                if (logConfig && logConfig.webhook) {
-                                    const webhookClient = new WebhookClient({ url: logConfig.webhook });
-                                    await webhookClient.send({ embeds: [embed], files: [transcriptFile] });
-                                }
-                            }
-                        }
-                    } catch (err) {
-                        console.error('Ekip silme transcript hatası:', err);
-                    }
                     if (!isSameChannel) {
                         return interaction.editReply({ content: `${config.emojis.trash} **${team.teamName.toUpperCase()}** ekibi, odası ve rolü başarıyla silindi.` }).catch(() => { });
                     } else {
@@ -1051,7 +1059,11 @@ module.exports = {
                 } catch (error) {
                     console.error('Ekip silme hatası:', error);
                     try {
-                        await interaction.editReply({ content: `${config.emojis.reject} Ekip silinirken bir hata oluştu.` });
+                        if (!interaction.deferred && !interaction.replied) {
+                            await interaction.reply({ content: `${config.emojis.reject} Ekip silinirken bir hata oluştu.`, ephemeral: true });
+                        } else {
+                            await interaction.editReply({ content: `${config.emojis.reject} Ekip silinirken bir hata oluştu.` });
+                        }
                     } catch { /* İgnore if message is deleted */ }
                 }
             }
