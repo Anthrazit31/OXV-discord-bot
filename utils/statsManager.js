@@ -149,6 +149,30 @@ class StatsManager {
         } catch (e) { }
         return null;
     }
+
+    // --- RESET METHODS ---
+
+    static resetTicketStats() {
+        try {
+            fs.writeFileSync(ticketStatsFile, JSON.stringify({}, null, 2));
+            console.log('Ticket istatistikleri sıfırlandı.');
+            return true;
+        } catch (error) {
+            console.error('Ticket istatistikleri sıfırlanırken hata:', error);
+            return false;
+        }
+    }
+
+    static resetTeamStats() {
+        try {
+            fs.writeFileSync(teamStatsFile, JSON.stringify({}, null, 2));
+            console.log('Ekip istatistikleri sıfırlandı.');
+            return true;
+        } catch (error) {
+            console.error('Ekip istatistikleri sıfırlanırken hata:', error);
+            return false;
+        }
+    }
 }
 
 module.exports = StatsManager;
