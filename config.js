@@ -82,7 +82,7 @@ module.exports = {
             ic: 'IC Destek',
             ooc: 'OOC Destek',
             tech: 'Teknik Destek',
-            donate_buy: '1460769794671509615',
+            donate_buy: 'Donate Satın Alım',
             donate_question: 'Donate Soru-Cevap'
         },
         // Kategori ID'leri (Kanalların açılacağı yerler)
