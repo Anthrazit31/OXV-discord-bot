@@ -45,8 +45,10 @@ const initBot = async () => {
     // 4. MongoDB Bağlantısı
     mongoose.set('strictQuery', false);
     await mongoose.connect(config.mongoURI || '', {
-        // useNewUrlParser: true, // Deprecated
-        // useUnifiedTopology: true // Deprecated
+        serverSelectionTimeoutMS: 5000,
+        socketTimeoutMS: 45000,
+        family: 4, // Force IPv4
+        autoIndex: false
     }).then(() => {
         console.log(chalk.green('MongoDB bağlantısı başarılı!'));
     }).catch((err) => {
