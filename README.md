@@ -1,209 +1,159 @@
-# 🤖 Miluwv Discord Bot - Profesyonel Moderasyon ve Guard Sistemi
+<div align="center">
+  <img src="./assets/mutluadam.png" alt="Bot Logo" width="120" />
 
-**Miluwv**, Discord sunucularının güvenliğini ve yönetimini en üst seviyeye çıkarmak için tasarlanmış, **Node.js** tabanlı, açık kaynaklı ve modüler bir bottur. Klasik botların aksine, **Multi-Token (Çoklu Bot)** mimarisi sayesinde Discord'un "Rate Limit" (işlem kısıtlaması) engeline takılmadan devasa sunucuları yönetebilir.
+  # 🤖 Miluwv Discord Bot
+  
+  **Gelişmiş Moderasyon, Guard ve Çoklu-Bot (Multi-Token) Yönetim Sistemi**
 
-Bu dokümantasyon, botu sıfırdan kurmak, yapılandırmak ve tüm özelliklerini sorunsuz kullanmak isteyenler için **adım adım bir rehber** niteliğindedir.
+  [![Node.js Version](https://img.shields.io/badge/node.js-v16.9%2B-green?style=for-the-badge&logo=node.js)](https://nodejs.org/)
+  [![Discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?style=for-the-badge&logo=discord)](https://discord.js.org/)
+  [![Database](https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=for-the-badge&logo=mongodb)](https://www.mongodb.com/)
+  [![License](https://img.shields.io/badge/license-ISC-blue?style=for-the-badge)](./LICENSE)
+  [![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg?style=for-the-badge)](https://github.com/Anthrazit31/Miluwv-discord-bot/graphs/commit-activity)
 
----
-
-## � İçindekiler
-
-1. [🚀 Özellikler](#-özellikler)
-2. [�🛠️ Teknoloji & Altyapı](#-teknoloji--altyapı)
-3. [📦 Kurulum Gereksinimleri](#-kurulum-gereksinimleri)
-4. [📥 Adım Adım Kurulum](#-adım-adım-kurulum)
-5. [⚙️ Detaylı Konfigürasyon (config.js)](#️-detaylı-konfigürasyon-configjs)
-    - [Token Ayarları](#1-token-ayarları-ve-multi-bot-sistemi)
-    - [Veritabanı (MongoDB)](#2-veritabanı-mongodb-bağlantısı)
-    - [Guard & Güvenlik](#3-guard--güvenlik-ayarları)
-    - [Log Sistemi](#4-log-sistemi-ve-webhooklar)
-6. [🔄 Otomatik Güncelleme Sistemi](#-otomatik-güncelleme-sistemi-github-webhook)
-7. [❓ Sık Alınan Hatalar ve Çözümleri](#-sık-alınan-hatalar-ve-çözümleri)
+  <p align="center">
+    <a href="#-özellikler">Özellikler</a> •
+    <a href="#-kurulum">Kurulum</a> •
+    <a href="#-yapılandırma-configjs">Yapılandırma</a> •
+    <a href="#-proje-yapısı">Proje Yapısı</a> •
+    <a href="#-sorun-giderme">Destek</a>
+  </p>
+</div>
 
 ---
 
 ## 🚀 Özellikler
 
-### 🛡️ Guard (Koruma) Sistemi
-Sunucunuzu kötü niyetli saldırılara karşı korur.
-*   **Anti-Raid:** Kısa sürede çok sayıda ban, kick veya rol silme işlemi yapan yetkililerin yetkisini otomatik alır.
-*   **Whitelist:** Güvenli listedeki kullanıcılar (Sunucu Sahibi, Developer vb.) korumalardan etkilenmez.
-*   **Anti-Bot:** Sunucuya izinsiz bot sokulmasını engeller.
-*   **Rol/Kanal Koruma:** Silinen rolleri veya kanalları saniyeler içinde eski izinleriyle birlikte geri açar.
-
-### 📝 Gelişmiş Loglama ve HTML Transcript
-*   **Görsel Kanıtlar:** Silinen mesajlardaki resimler bot tarafından indirilir ve log dosyasına gömülür.
-*   **HTML Çıktısı:** Kapatılan ticketlar veya silinen kanallar için tarayıcıda açılabilen, şık tasarımlı `.html` dosyaları oluşturur.
-*   **Ses Takibi:** Kimin hangi ses kanalında ne kadar kaldığını (Giriş: 14:00 - Çıkış: 16:30 - Toplam: 2.5 Saat) hesaplar.
-
-### ⚡ Multi-Token (Worker) Mimarisi
-Büyük sunucularda tek bir botun tüm işlemleri yapması yavaştır ve Discord engeline takılır. Miluwv altyapısı şöyle çalışır:
-*   **Main (Ana) Bot:** Komutları dinler, veritabanını yönetir.
-*   **Worker (İşçi) Botlar:** Ana botun emriyle rol dağıtır, kanal açar, DM atar.
-*   *Sonuç:* 1000 kişiye rol vermek tek botla 2 saat sürerken, 5 worker bot ile 20 dakika sürer.
-
-### 🎫 Ticket (Destek) Sistemi
-*   Kullanıcılar butonlu menüden "Destek", "Şikayet", "Ortaklık" gibi kategoriler seçebilir.
-*   Her kategori için ayrı yetkili ekibi tanımlanabilir.
+| Kategori | Özellikler |
+| :--- | :--- |
+| **🛡️ Guard & Güvenlik** | • **Anti-Raid:** Toplu ban/kick/rol silme koruması.<br>• **Anti-Bot:** Yetkisiz bot girişlerini engeller.<br>• **Whitelist:** Güvenli kullanıcılar için 3 katmanlı izin sistemi (Basic, Full, Bypass). |
+| **📝 Loglama & Transcript** | • **HTML Transcript:** Ticket ve kanal silinmelerinde görsel destekli (resimli) HTML dökümü.<br>• **Ses Takibi:** Kimin hangi kanalda ne kadar kaldığını hesaplar.<br>• **Detaylı Log:** Davet, mesaj silme, rol işlemi ve daha fazlası. |
+| **⚡ Altyapı** | • **Multi-Token (Worker):** Ana bot yükünü hafifleten, rate-limit'e takılmadan işlem yapan yardımcı botlar.<br>• **Auto-Update:** GitHub'a push atıldığında botu otomatik güncelleyen Webhook sistemi.<br>• **Reliability:** MongoDB bağlantı hatalarında otomatik yeniden başlatan akıllı mekanizma. |
+| **🎫 Sistemler** | • **Ticket:** Kategori bazlı, butonlu gelişmiş destek sistemi.<br>• **Ekip Yönetimi:** Sunucu içi ekipler için otomatik rol ve kanal kurulumu.<br>• **Kayıt:** Cinsiyet seçimli modern kayıt arayüzü. |
 
 ---
 
-## �️ Teknoloji & Altyapı
+## 📦 Kurulum
 
-*   **Platform:** Node.js (v16.9.0+)
-*   **Dil:** Javascript (ES6+)
-*   **Kütüphane:** Discord.js v14
-*   **Veritabanı:** MongoDB (Mongoose)
-*   **Resim İşleme:** Sharp & Canvas (Lider tabloları ve manipülasyon için)
-*   **Ses:** FFmpeg & @discordjs/voice (Stabil müzik ve ses oynatma)
-*   **Web Sunucu:** Express (Webhook dinleme için)
+Bu projeyi yerel makinenizde veya VDS üzerinde çalıştırmak için aşağıdaki adımları izleyin.
 
----
+### Gereksinimler
+- **Node.js**: v16.9.0 veya üzeri.
+- **Git**: Dosyaları klonlamak için.
+- **FFmpeg**: Ses özellikleri için gereklidir (Genellikle dahil gelir).
 
-## � Kurulum Gereksinimleri
-
-Kuruluma başlamadan önce bilgisayarınızda veya sunucunuzda (VDS) şunların yüklü olduğundan emin olun:
-
-1.  **[Node.js](https://nodejs.org/en/download/)**: Önerilen sürüm v16 veya üzeridir (LTS sürümlerini tercih edin).
-2.  **[Git](https://git-scm.com/downloads)**: Projeyi indirmek ve güncellemek için gereklidir.
-3.  **[VS Code](https://code.visualstudio.com/)** (Önerilen): Kodları düzenlemek için.
-4.  **FFmpeg**: Ses dosyalarını oynatmak için sisteminizde yüklü olmalıdır. (Botun içinde `ffmpeg-static` paketi var, ekstra kuruluma genelde gerek yoktur).
-
----
-
-## 📥 Adım Adım Kurulum
-
-### 1. Dosyaları İndirin
-Masaüstünde boş bir yere sağ tıklayın ve "Git Bash Here" veya terminali açıp şu komutu yazın:
-
+### 📥 Adım 1: Projeyi Klonlayın
+Terminale şu komutu yazın:
 ```bash
 git clone https://github.com/Anthrazit31/Miluwv-discord-bot.git
+cd Miluwv-discord-bot
 ```
 
-### 2. Klasöre Girin ve Paketleri Kurun
+### 📦 Adım 2: Bağımlılıkları Yükleyin
 ```bash
-cd Miluwv-discord-bot
 npm install
 ```
-*Bu işlem internet hızınıza bağlı olarak 1-2 dakika sürebilir. Eğer kırmızı hatalar alırsanız, bilgisayarınızda C++ Build Tools eksik olabilir ancak genelde sorunsuz kurulur.*
 
-### 3. Ayarları Yapın
-`config.js` dosyasını (aşağıda detaylı anlatılıyor) düzenleyin.
+### ⚙️ Adım 3: Yapılandırma (`config.js`)
+`config.js` dosyasını açın ve gerekli alanları doldurun.
 
-### 4. Botu Başlatın
+#### 🔑 Token ve Veritabanı
+```javascript
+module.exports = {
+    // Ana Bot Tokeni
+    token: "MTE...", 
+    // Multi-Bot Sistemi (Ana bot + Yardımcı Botlar)
+    tokens: [
+        "MTE...", // Ana Bot
+        "OTAy...", // Worker 1
+        "ODIz..."  // Worker 2
+    ],
+    // MongoDB Bağlantı Adresi
+    mongoURI: "mongodb+srv://..."
+};
+```
+
+#### 🛡️ Guard Ayarları
+```javascript
+    guard: {
+        botOwnerIds: ['ID_1'], // Bot sahipleri (Full Erişim)
+        whitelist: {
+            full: ['ID_2'], // Güvenli Kullanıcılar
+            basic: ['ID_3'] // Temel Korumadan Muaf
+        },
+        limit: {
+            ban: 3, // 1 dakikada max 3 ban
+            kick: 3
+        }
+    }
+```
+
+### ▶️ Adım 4: Başlatma
+Botu başlatmak için:
 ```bash
 node index.js
 ```
-Veya klasör içindeki `start.bat` dosyasına çift tıklayın.
+*Windows kullanıcıları klasördeki `start.bat` dosyasına tıklayarak otomatik-restart özelliğiyle başlatabilir.*
 
 ---
 
-## ⚙️ Detaylı Konfigürasyon (`config.js`)
+## 📂 Proje Yapısı
 
-`config.js` dosyası botun beynidir. Her satırın ne işe yaradığını aşağıda açıkladık.
+Proje, modüler ve sürdürülebilir bir yapıya sahiptir.
 
-### 1. Token Ayarları ve Multi-Bot Sistemi
-Discord Developer Portal'dan botlarınızı oluşturun.
-
-```javascript
-module.exports = {
-    // Ana Bot (Komutları karşılayan bot)
-    token: "MTExyMzMy...", 
-    
-    // Worker Botlar (İş yükünü paylaşan yardımcı botlar)
-    // Buraya istediğiniz kadar bot tokeni ekleyebilirsiniz.
-    // Ne kadar çok eklerseniz, işlemler o kadar hızlanır.
-    tokens: [
-        "MTExyMzMy...", // Ana botun tokenini buraya da yazın (ilk sıraya)
-        "OTAyMz...",    // Yardımcı Bot 1
-        "ODIzM..."      // Yardımcı Bot 2
-    ],
-    // ...
 ```
-
-### 2. Veritabanı (MongoDB) Bağlantısı
-Verilerinizin (roller, kayıtlar, cezalar) kaybolmaması için bir veritabanı şarttır.
-1.  [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) sitesine üye olun (Ücretsiz).
-2.  Yeni bir Cluster oluşturun.
-3.  **Network Access** kısmından "Allow Access from Anywhere (0.0.0.0/0)" seçeneğini ekleyin (Çok önemli, yoksa bot bağlanamaz).
-4.  Bağlantı kodunu (Connection String) kopyalayın.
-
-```javascript
-    mongoURI: "mongodb+srv://kullaniciadi:sifre@cluster0.mongodb.net/?retryWrites=true&w=majority",
-```
-
-### 3. Guard & Güvenlik Ayarları
-Kimin sunucuda ne yapabileceğini belirleyin.
-
-```javascript
-    guard: {
-        // Bot Sahipleri (Her yetkiye sahiptir, hiçbir kısıtlamaya takılmaz)
-        botOwnerIds: ['ID_1', 'ID_2'],
-
-        // Whitelist (Güvenli Liste)
-        whitelist: {
-            full: ['ID_3'], // Tam yetkili güvenli kişiler
-            basic: ['ID_4'] // Temel korumalardan muaf (chat spam vb.)
-        },
-
-        // Limit Ayarları (1 dakika içinde yapılabilecek maksimum işlem)
-        limit: {
-            ban: 3,  // Bir yetkili 1 dakikada max 3 kişiyi banlayabilir.
-            kick: 3, // 4. kişiyi atmaya çalışırsa yetkisi alınır.
-            role: 10 // 1 dakikada max 10 rol silebilir/oluşturabilir.
-        }
-    }
-```
-
-### 4. Log Sistemi ve Webhooklar
-Botun logları nereye atacağını belirleyin. İki yöntem vardır:
-1.  **Kanal İsmi ile:** Sadece isim yazarsanız (`"mesaj-log"`), bot sunucuda bu isimde kanal arar. Yoksa oluşturur.
-2.  **Webhook ile (Önerilen):** Kanalın Webhook URL'sini yapıştırırsanız bot çok daha hızlı log tutar.
-
-```javascript
-    logs: {
-        channels: {
-            // Sadece isim (Bot kanalı kendi açar/bulur)
-            guardLog: { name: 'guard-log' }, 
-
-            // Webhook (Daha performanslı)
-            message: { name: 'mesaj-log', webhook: 'https://discord.com/api/webhooks/...' },
-        }
-    }
+Miluwv-discord-bot/
+├── 📂 commands/         # Slash komutları (Kategorize edilmiş)
+│   ├── 📂 guard/        # Koruma komutları
+│   ├── 📂 moderation/   # Moderasyon (Ban, Kick, Rol)
+│   └── ...
+├── 📂 events/           # Event dinleyicileri
+│   ├── 📂 client/       # Ready, InteractionCreate vb.
+│   └── 📂 logs/         # Loglama eventleri
+├── 📂 handlers/         # Komut ve Event yükleyicileri
+├── 📂 models/           # Mongoose (Veritabanı) şemaları
+├── 📂 utils/            # Yardımcı fonksiyonlar
+│   ├── clientManager.js # Multi-Token yönetim sistemi
+│   ├── webhookServer.js # GitHub Auto-Update altyapısı
+│   └── ...
+├── config.js            # Tüm ayarların bulunduğu dosya
+└── index.js             # Ana başlatıcı dosya
 ```
 
 ---
 
-## 🔄 Otomatik Güncelleme Sistemi (GitHub Webhook)
+## ❓ Sorun Giderme
 
-Botunuzun GitHub'a her güncelleme geldiğinde otomatik olarak kendini güncellemesini istiyorsanız:
+<details>
+<summary><strong>🚫 MongoDB Bağlantı Hatası (ETIMEDOUT)</strong></summary>
 
-1.  Bu repoyu **Fork**layın (Kendi GitHub hesabınıza kopyalayın).
-2.  Reponuzun **Settings** -> **Webhooks** menüsüne gidin.
-3.  **Add webhook** deyin.
-    *   **Payload URL:** `http://SUNUCU_IP_ADRESINIZ:3000/webhook` (Örn: http://185.123.45.67:3000/webhook)
-    *   **Content type:** `application/json`
-    *   **Secret:** `config.js` içindeki `webhookSecret` ile aynı şifreyi yazın.
-4.  **Add webhook** butonuna basın.
+> `config.js` dosyasındaki `mongoURI` adresini kontrol edin. MongoDB Atlas kullanıyorsanız "Network Access" bölümünden IP adresinize (veya 0.0.0.0/0) izin verdiğinizden emin olun.
+</details>
 
-Artık VS Code üzerinden `git push` attığınızda, sunucudaki botunuz otomatik olarak güncellenip yeniden başlayacaktır.
+<details>
+<summary><strong>⚠️ DiscordAPIError: Missing Access</strong></summary>
 
----
+> Botun sunucudaki rolü, işlem yapmaya çalıştığı rolün veya kullanıcının rolünün altında kalıyor. Bot rolünü en üste taşıyın.
+</details>
 
-## ❓ Sık Alınan Hatalar ve Çözümleri
+<details>
+<summary><strong>🔄 Bot Sürekli Yeniden Başlıyor</strong></summary>
 
-### 1. `Error: USED_DISALLOWED_INTENTS`
-Botun Discord Developer Portal ayarları eksiktir.
-*   **Çözüm:** Developer Portal -> Bot -> **Privileged Gateway Intents** altındaki 3 ayarı da (Presence, Server Members, Message Content) açın.
-
-### 2. `MongooseServerSelectionError: connect ETIMEDOUT`
-Bot veritabanına bağlanamıyor.
-*   **Çözüm:** `config.js` içindeki `mongoURI` adresini kontrol edin ve MongoDB Atlas panelinden IP iznini (0.0.0.0/0) verdiğinize emin olun.
-
-### 3. `ReferenceError: ffmpeg is not defined` veya Ses Çalmıyor
-*   **Çözüm:** Botun bulunduğu klasörde `node_modules` klasörünün olduğundan ve `npm install` işleminin hatasız bittiğinden emin olun.
+> `start.bat` kullanıyorsanız ve kodda bir hata varsa bot sürekli çöker ve yeniden başlar. Konsoldaki hata çıktısını okuyun.
+</details>
 
 ---
 
-This documentation provides everything needed to run **Miluwv** successfully. 
-*Developed by Anthrazit.*
+## 🤝 Katkıda Bulunma
+
+1. Bu depoyu Forklayın.
+2. Yeni bir dal (branch) oluşturun (`git checkout -b feature/YeniOzellik`).
+3. Değişikliklerinizi commit edin (`git commit -m 'Yeni özellik eklendi'`).
+4. Dalınıza Push edin (`git push origin feature/YeniOzellik`).
+5. Bir Pull Request oluşturun.
+
+---
+
+<div align="center">
+  Developed with ❤️ by <a href="https://github.com/Anthrazit31">Anthrazit</a>
+</div>
