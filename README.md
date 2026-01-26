@@ -1,91 +1,146 @@
-# 🤖 Miluwv Discord Bot
+# 🤖 Miluwv Discord Bot - Advanced Guard & Moderation System
 
-**Miluwv**, modern ve kapsamlı özelliklerle donatılmış, tamamen özelleştirilebilir bir Discord moderasyon ve yönetim botudur. Gelişmiş loglama sistemi, html transcript desteği, kayıt sistemi, koruma özellikleri ve daha fazlasını içerir.
+**Miluwv**, modern ve kapsamlı özelliklerle donatılmış, tamamen özelleştirilebilir bir Discord moderasyon ve yönetim botudur. Çoklu token desteği (multi-bot), gelişmiş loglama sistemi, HTML transcript desteği ve güçlü Guard (koruma) özellikleri ile sunucunuzu güvenle yönetin.
+
+---
+
+## 🛠️ Teknolojiler & Altyapı
+
+Bu proje, yüksek performans ve ölçeklenebilirlik için modern teknolojiler kullanılarak geliştirilmiştir.
+
+*   **Çekirdek Dil:** [Node.js](https://nodejs.org/) (JavaScript) - Asenkron ve hızlı yapı.
+*   **Veritabanı:** [MongoDB](https://www.mongodb.com/) - Mongoose ODM ile veri modelleme.
+*   **Discord API:** [Discord.js v14](https://discord.js.org/) - En güncel API entegrasyonu.
+*   **Görsel İşleme:** [Sharp](https://sharp.pixelplumbing.com/) & [Canvas](https://github.com/Automattic/node-canvas) - Yüksek performanslı görsel manipülasyonu.
+*   **Medya:** [FFmpeg](https://ffmpeg.org/) - Stabil ses (Ogg/Opus) akışı.
+*   **Web Sunucu:** [Express.js](https://expressjs.com/) - Webhook dinleyici ve GitHub Auto-Update sistemi.
+
+---
 
 ## 🌟 Öne Çıkan Özellikler
 
-### 📝 Gelişmiş Loglama ve Transcript Sistemi
-- **HTML Transcript:** Silinen kanallar, kapatılan ticketlar ve `/clear` komutu için görsel (resim) destekli, şık tasarımlı HTML transcriptler oluşturur.
-- **Kalıcı Görseller:** Silinen mesajlardaki görselleri otomatik indirip HTML içine gömer (Base64), böylece orijinal mesaj silinse bile kanıtlar kaybolmaz.
-- **Detaylı Loglar:**
-  - **Rol:** Rol veren/alan, hedef kullanıcı ve rol bilgisi.
-  - **Ses:** Kullanıcıların seste kalma süreleri (Giriş -> Çıkış süresi).
-  - **Davet:** Sunucuya giren kişiyi kimin davet ettiği.
-  - **Komut:** Kimin, hangi kanalda, hangi komutu kullandığı.
-  - **Whitelist:** Başvuru onay/ret durumları.
+### 🛡️ Guard & Güvenlik
+*   **Çok Katmanlı Koruma:** Sunucu, Rol, Kanal ve Bot korumaları.
+*   **Whitelist Sistemi:** `Basic`, `Full` ve `Bypass` yetki seviyeleri ile güvenli kullanıcı yönetimi.
+*   **Anti-Raid:** Sağ tık ban, kick ve rol silme limitleri.
 
-### 🛡️ Güvenlik ve Moderasyon
-- **Guard Sistemi:** Rol, kanal, sunucu ve bot korumaları.
-- **Whitelist:** Güvenli kullanıcılar için özel izin sistemi.
-- **Ceza Sistemi:** Jail, Mute, Ban, Warn komutları.
-- **Reklam/Küfür Engel:** Gelişmiş filtreleme.
+### 📝 Gelişmiş Loglama
+*   **HTML Transcript:** Silinen kanalların veya ticketların sohbet geçmişini (resimler dahil) HTML dosyası olarak kaydeder.
+*   **Detaylı Denetim:** Kimin kimi davet ettiğinden, ses kanalında ne kadar kaldığına kadar her şey loglanır.
 
-### 🎫 Ticket ve Destek Sistemi
-- **Menülü Ticket:** Kullanıcıların belirli kategorilerde (Destek, Şikayet vb.) talep açmasını sağlar.
-- **Oto-Transcript:** Ticket kapatıldığında konuşma geçmişi otomatik olarak loglanır.
+### ⚡ Multi-Token (Worker) Sistemi
+*   Bot, tek bir token yerine birden fazla "Worker Bot" ile çalışabilir.
+*   Bu sayede rol dağıtma, kanal açma gibi işlemlerde Discord Rate Limit sınırlarına takılmaz ve işlem hızı 5 katına çıkar.
 
-### 👥 Ekip ve Kayıt Yönetimi
-- **Ekip Sistemi:** `/ekipekle`, `/ekipliste` gibi komutlarla sunucu içi ekipleri yönetin.
-- **Kayıt:** Cinsiyet seçimli veya butonlu kayıt sistemi.
-
-## 🚀 Kurulum
-
-1. **Gereksinimler:** 
-   - Node.js (v16.9.0 veya üstü)
-   - Git
-
-2. **Projeyi İndirin:**
-   ```bash
-   git clone https://github.com/Anthrazit31/Miluwv-discord-bot.git
-   cd Miluwv-discord-bot
-   ```
-
-3. **Paketleri Yükleyin:**
-   ```bash
-   npm install
-   ```
-
-4. **Yapılandırma (`config.js`):**
-   - `config.js` dosyasını açın ve Bot Token, Mongo URI, Sunucu ID ve diğer ayarları doldurun.
-   - **Log Kanalları:** İlgili logların çalışması için `config.logs.channels` kısmındaki kanal isimlerini veya webhook URL'lerini ayarlayın.
-
-5. **Botu Başlatın:**
-   ```bash
-   node index.js
-   ```
-
-## ⚙️ Yapılandırma (Config)
-
-`config.js` dosyası botun beynidir. İşte önemli kısımlar:
-
-- **`tokens`**: Bot tokeni ve Mongo bağlantı adresi.
-- **`guild`**: Sunucu ID ve tag ayarları.
-- **`roles`**: Yetkili, üye, kayıtsız gibi rol ID'leri.
-- **`logs`**: Log kanallarının isimleri.
-  - *İpucu:* Log kanallarını manuel oluşturmak yerine `config.js`'e isim yazıp botu başlatırsanız (veya `/logkur` kullanırsanız) otomatik kurulabilir.
-  - *Önemli:* Transcript sistemi için `transcript` log kanalını ayarlamayı unutmayın.
-
-## 📜 Komutlar
-
-Botun tüm komutları `/` (slash) entegrasyonuna sahiptir.
-
-| Komut | Açıklama |
-|-------|----------|
-| `/transcript` | (Owner) Belirtilen kanalın HTML dökümünü alır. |
-| `/clear` | Mesajları siler ve silinenlerin dökümünü loglar. |
-| `/rolal` / `/rolver` | Kullanıcıdan rol alır/verir ve detaylı loglar. |
-| `/jail` / `/ban` | Ceza işlemleri. |
-| `/ticket` | Ticket menüsünü gönderir. |
-| `/ekipekle` | Yeni bir ekip oluşturur. |
-| `/bot-güncelle` | (Owner) GitHub üzerinden botu günceller. |
-
-## 🛠️ Teknolojiler
-
-- **Discord.js v14:** Modern Discord API etkileşimi.
-- **Mongoose:** MongoDB veritabanı yönetimi.
-- **Sharp:** Görsel sıkıştırma ve işleme.
-- **Axios:** Güvenilir HTTP istekleri.
-- **Moment:** Tarih ve saat formatlama.
+### 🔄 Auto-Update
+*   GitHub entegrasyonu sayesinde projeye `push` atıldığında bot otomatik güncellenir ve yeniden başlar.
 
 ---
-*Geliştirici: Anthrazit*
+
+## 🚀 Kurulum Rehberi
+
+Botu kendi sunucunuzda çalıştırmak için aşağıdaki adımları takip edin.
+
+### 1. Gereksinimler
+*   **Node.js**: v16.9.0 veya daha yeni bir sürüm.
+*   **MongoDB**: Bir MongoDB veritabanı (Atlas veya yerel).
+*   **Git**: Dosyaları indirmek için.
+
+### 2. Projeyi İndirin
+```bash
+git clone https://github.com/Anthrazit31/Miluwv-discord-bot.git
+cd Miluwv-discord-bot
+```
+
+### 3. Paketleri Yükleyin
+```bash
+npm install
+```
+
+### 4. Yapılandırma (`config.js`)
+Proje ana dizinindeki `config.js` dosyasını açın ve aşağıdaki önemli alanları düzenleyin.
+
+#### 🔑 Token Ayarları
+```javascript
+module.exports = {
+    token: "ANA_BOT_TOKENI", // Ana işlem botu
+    tokens: [
+        "ANA_BOT_TOKENI",
+        "WORKER_BOT_1_TOKENI", // Yardımcı botlar (isteğe bağlı)
+        "WORKER_BOT_2_TOKENI"
+    ],
+    mongoURI: "MONGODB_BAGLANTI_ADRESI", // örn: mongodb+srv://...
+    guildId: "SUNUCU_ID",
+    // ...
+```
+
+#### 🛡️ Guard ve Yetki Ayarları
+Bot sahiplerini ve güvenli kullanıcıları ekleyin:
+```javascript
+    guard: {
+        botOwnerIds: ['SAHIP_ID_1', 'SAHIP_ID_2'], // Botun tam sahipleri
+        whitelist: {
+            full: ['GUVENLI_ID_1'], // Korumadan muaf kullanıcılar
+            basic: ['GUVENLI_ID_2']
+        },
+        // ...
+    }
+```
+
+#### 📜 Log Kanalları
+Botun log tutacağı kanalları belirleyin. Eğer kanal ID'si yazmazsanız, bot bu kanalları **kendi oluşturabilir** ( `/logkur` komutu ile).
+```javascript
+    logs: {
+        channels: {
+            message: { name: 'mesaj-log' }, // Kanal ismi
+            voice: { name: 'ses-log' },
+            guardLog: { name: 'guard-log' }
+        }
+    }
+```
+
+### 5. Başlatma
+Botu başlatmak için:
+```bash
+node index.js
+```
+*Veya Windows kullanıyorsanız `start.bat` dosyasına çift tıklayarak otomatik restart özellikli başlatabilirsiniz.*
+
+---
+
+## ⚠️ Sorun Giderme (Troubleshooting)
+
+### `MongooseServerSelectionError: connect ETIMEDOUT`
+*   **Sebep:** Bot veritabanına bağlanamıyor.
+*   **Çözüm:** `mongoURI` adresinizin doğru olduğundan ve IP adresinizin MongoDB Atlas üzerinde izinli (Network Access -> Add IP Address -> 0.0.0.0/0) olduğundan emin olun.
+
+### `DiscordAPIError: Missing Access / Missing Permissions`
+*   **Sebep:** Botun sunucuda yeterli yetkisi yok veya rolü işlemin altında.
+*   **Çözüm:** Botun rolünü (ve Worker botların rollerini) rol listesinin **en tepesine** taşıyın ve `Administrator` (Yönetici) yetkisi verin.
+
+### `Used disallowed intents`
+*   **Sebep:** Discord Developer Portal'da "Privileged Gateway Intents" kapalı.
+*   **Çözüm:** Developer Portal -> Bot -> **Presence Intent**, **Server Members Intent** ve **Message Content Intent** seçeneklerini açın.
+
+---
+
+## 📜 Komut Listesi
+
+Botun tüm komutları Slash (/) komutudur.
+
+| Komut | Kategori | Açıklama |
+|-------|----------|----------|
+| `/sistem` | Owner | Botun koruma ve log sistemlerini yönetir. |
+| `/logkur` | Owner | Gerekli tüm log kanallarını otomatik kurar. |
+| `/kalicibackup` | Owner | Sunucunun kalıcı yedeğini alır. |
+| `/backup` | Owner | Sunucuyu alınan yedeğe geri döndürür. |
+| `/rolal` / `/rolver` | Moderasyon | Kullanıcıya rol verir/alır (Detaylı loglu). |
+| `/jail` / `/ban` | Moderasyon | Kullanıcıyı cezalandırır. |
+| `/ticket` | Ticket | Ticket oluşturma panelini gönderir. |
+| `/ekipekle` | Ekip | Yeni bir ekip ve rolleri oluşturur. |
+| `/çekiliş` | Genel | Çekiliş başlatır. |
+| `/sunucu-aktif` | Genel | Sunucunun aktif olduğunu duyurur (Görsel destekli). |
+
+---
+
+Developed with ❤️ by **Anthrazit**
