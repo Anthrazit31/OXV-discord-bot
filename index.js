@@ -45,8 +45,8 @@ const initBot = async () => {
     // 4. MongoDB Bağlantısı
     mongoose.set('strictQuery', false);
     await mongoose.connect(config.mongoURI || '', {
-        serverSelectionTimeoutMS: 5000,
-        socketTimeoutMS: 45000,
+        serverSelectionTimeoutMS: 30000, // Increased to 30s
+        socketTimeoutMS: 60000, // Increased to 60s
         family: 4, // Force IPv4
         autoIndex: false
     }).then(() => {
@@ -54,6 +54,7 @@ const initBot = async () => {
     }).catch((err) => {
         console.log(chalk.red('MongoDB bağlantı hatası! (Config dosyasını kontrol edin)'));
         console.error(err);
+        process.exit(1); // Force restart if DB fails
     });
 };
 

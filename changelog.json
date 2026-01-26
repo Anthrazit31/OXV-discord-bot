@@ -1,5 +1,16 @@
 [
     {
+        "version": "1.9.1",
+        "title": "🔌 Ağ Dayanıklılığı ve Bağlantı İyileştirmeleri v1.9.1",
+        "description": "MongoDB bağlantı kopmalarına karşı zaman aşımı süreleri artırıldı ve otomatik yeniden başlatma mekanizması eklendi.",
+        "date": "2026-01-26",
+        "features": [
+            "🔌 **Bağlantı Dayanıklılığı:** MongoDB bağlantısı için zaman aşımı süresi 5 saniyeden 30 saniyeye çıkarılarak, anlık internet dalgalanmalarında botun çökmesi engellendi.",
+            "🔄 **Akıllı Restart:** Bot açılışta veritabanına bağlanamazsa artık 'zombi' modunda kalmak yerine otomatik kapanarak `start.bat` döngüsü sayesinde yeniden bağlanmayı deniyor."
+        ],
+        "footer": "Stabilite ve Süreklilik"
+    },
+    {
         "version": "1.9.0",
         "title": "🔊 Ses Sistemi Düzeltmeleri & İstatistik Revizyonu v1.9.0",
         "description": "Ses sistemi sil baştan düzenlendi (FFmpeg Stream) ve ticket istatistikleri görsel hale getirildi.",
