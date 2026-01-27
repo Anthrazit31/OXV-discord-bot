@@ -53,7 +53,7 @@ module.exports = {
             // Duyuru Embedi
             const announcementEmbed = new EmbedBuilder()
                 .setColor(config.colors.info)
-                .setTitle('OX Roleplay Duyuru Sistemi')
+                .setTitle(`${config.emojis.announce} OX Roleplay Duyuru Sistemi`)
                 .setDescription(messageContent)
                 .setFooter({
                     text: `Mesajı atan yetkili: ${interaction.user.tag}`,
@@ -84,11 +84,11 @@ module.exports = {
             };
 
             const logDataFields = [
-                { name: '👤 Gönderen', value: `<@${interaction.user.id}>`, inline: true },
-                { name: '📊 İstatistik', value: `✅ Başarılı: ${successList.length}\n❌ Başarısız: ${failList.length}`, inline: true },
-                { name: '📝 Mesaj İçeriği', value: messageContent.length > 1000 ? messageContent.substring(0, 997) + '...' : messageContent },
-                { name: '✅ Ulaşan Kişiler', value: formatList(successList) },
-                { name: '❌ Ulaşılamayan Kişiler (DM Kapalı)', value: formatList(failList) }
+                { name: `${config.emojis.member} Gönderen`, value: `<@${interaction.user.id}>`, inline: true },
+                { name: `${config.emojis.info} İstatistik`, value: `${config.emojis.confirm} Başarılı: ${successList.length}\n${config.emojis.reject} Başarısız: ${failList.length}`, inline: true },
+                { name: `${config.emojis.chat} Mesaj İçeriği`, value: messageContent.length > 1000 ? messageContent.substring(0, 997) + '...' : messageContent },
+                { name: `${config.emojis.confirm} Ulaşan Kişiler`, value: formatList(successList) },
+                { name: `${config.emojis.reject} Ulaşılamayan Kişiler (DM Kapalı)`, value: formatList(failList) }
             ];
 
             // 1. Kullanıcıya Public Feedback (Bulunduğu kanala)
