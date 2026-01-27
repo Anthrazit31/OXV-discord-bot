@@ -1,5 +1,17 @@
 [
     {
+        "version": "1.9.2",
+        "title": "📢 DM Duyuru Sistemi v1.9.2",
+        "description": "Bot sahipleri için özel DM duyuru sistemi eklendi.",
+        "date": "2026-01-27",
+        "features": [
+            "📢 **Kişiye Özel Duyuru:** `/dmduyuru` komutu ile belirlenen yetkili rollerine sahip tüm kullanıcılara DM üzerinden özel embed mesajı gönderilebilir.",
+            "🔒 **Güvenlik:** Bu komut sadece bot sahipleri (Bot Owner) tarafından kullanılabilir.",
+            "📊 **Raporlama:** Gönderim sonunda kaç kişiye başarılı, kaç kişiye başarısız (DM kapalı) gönderildiği raporlanır."
+        ],
+        "footer": "İletişim ve Duyuru"
+    },
+    {
         "version": "1.9.1",
         "title": "🔌 Ağ Dayanıklılığı ve Bağlantı İyileştirmeleri v1.9.1",
         "description": "MongoDB bağlantı kopmalarına karşı zaman aşımı süreleri artırıldı ve otomatik yeniden başlatma mekanizması eklendi.",
