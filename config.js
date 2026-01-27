@@ -26,6 +26,12 @@ module.exports = {
     // Sunucu Markalama (Branding)
     branding: branding,
 
+    // Duyuru Sistemi Ayarları
+    announcement: {
+        // Bu roldeki herkese DM'den duyuru gider
+        staffRoleIds: ['1450247001672253490'] // Örnek ID (Staff rolü)
+    },
+
     // Bot Renkleri
     colors: {
         success: '#2ecc71',
