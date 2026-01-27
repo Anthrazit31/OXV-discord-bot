@@ -53,7 +53,7 @@ module.exports = {
             // Duyuru Embedi
             const announcementEmbed = new EmbedBuilder()
                 .setColor(config.colors.info)
-                .setTitle('📢 DUYURU')
+                .setTitle('OX Roleplay Duyuru Sistemi')
                 .setDescription(messageContent)
                 .setFooter({
                     text: `Mesajı atan yetkili: ${interaction.user.tag}`,
