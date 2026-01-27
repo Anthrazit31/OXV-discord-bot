@@ -30,6 +30,7 @@ module.exports = {
     announcement: {
         // Bu roldeki herkese DM'den duyuru gider
         staffRoleIds: ['1450247001672253490'] // Örnek ID (Staff rolü)
+
     },
 
     // Bot Renkleri
@@ -113,6 +114,7 @@ module.exports = {
             message: { name: '', webhook: 'https://discord.com/api/webhooks/1456710109441949798/b_u8icUa55vJnt50QcuIHitbhGTh2MbnUD_6fIcZu0Ml7BPncm-HteFhv_5134deCygl' },
             role: { name: '', webhook: 'https://discord.com/api/webhooks/1456710147442475175/KM29-zELqLwffug-xu9JxcHQAZSZtYd297MViJ_gwcIeCfMhiT5S5Ft2xBmBVsbF-SLC' }, // Rol Al/Ver işlemleri
             command: { name: '', webhook: 'https://discord.com/api/webhooks/1456710184763129939/ca-sqU9HrGDGYGC_7eEHv5AIzVslcfMjOQINVWsg6hPt90MkGGU5IkcSynENmHoge8Il' }, // Komut kullanım logları
+            announcement: { name: '', webhook: 'https://discord.com/api/webhooks/1465738152646807694/zObc1vUExp9GHVcAIa-xQhYo-VKkiygY6xA9k3wisRMpH_NFmowFht7SvYPcd6TPF9rC' }, // Duyuru sistemi logları
             ban: { name: '', webhook: 'https://discord.com/api/webhooks/1456710231248601214/fxG_bA35jL2vj3fXXUDwna-L4xHewdtDFdCfceQFNpOVhz_079cv8aOLKEEICII_sdVg' },
             kick: { name: '', webhook: 'https://discord.com/api/webhooks/1456710266858377471/7-vqqTNJJBO2dMMwBUP6YEIa952JDkYYt8CKESA2lusthW2Z-umzL-MiHroq8s7n7nFB' }, // Kick durumu memberRemove ile loglanır
             channel: { name: '', webhook: 'https://discord.com/api/webhooks/1456710326094532757/fhVw2OwwWsQYZgqgdVkocP2f-s7ZVgnNWeHgymRCGwyk6CZyIezf_tCrIdxa8qE3s9Gh' }, // Oda oluşturma/silme

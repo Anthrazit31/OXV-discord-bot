@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const config = require('../../config');
+const Logger = require('../../utils/logger');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -13,17 +14,26 @@ module.exports = {
     async execute(interaction) {
         // 1. Yetki Kontrolü (Sadece Bot Owner)
         if (!config.guard.botOwnerIds.includes(interaction.user.id)) {
-            return interaction.reply({ content: 'Bu komutu kullanma yetkiniz yok.', ephemeral: true });
+            return interaction.reply({
+                content: 'Bu komutu kullanma yetkiniz yok.',
+                ephemeral: true
+            });
         }
 
         const messageContent = interaction.options.getString('mesaj');
         const targetRoleIds = config.announcement.staffRoleIds;
 
         if (!targetRoleIds || targetRoleIds.length === 0) {
-            return interaction.reply({ content: 'Config dosyasında "announcement.staffRoleIds" ayarlanmamış!', ephemeral: true });
+            return interaction.reply({
+                content: 'Config dosyasında "announcement.staffRoleIds" ayarlanmamış!',
+                ephemeral: true
+            });
         }
 
-        await interaction.reply({ content: 'Kullanıcılar taranıyor ve mesaj gönderimi başlıyor...', ephemeral: true });
+        await interaction.reply({
+            content: 'Kullanıcılar taranıyor ve mesaj gönderimi başlıyor...',
+            ephemeral: true
+        });
 
         try {
             // Tüm üyeleri çekelim (cache eksik olabilir)
@@ -35,39 +45,79 @@ module.exports = {
             );
 
             if (targetMembers.size === 0) {
-                return interaction.editReply({ content: 'Belirtilen rollere sahip hiç üye bulunamadı.' });
+                return interaction.editReply({
+                    content: 'Belirtilen rollere sahip hiç üye bulunamadı.'
+                });
             }
 
-            // Embed oluştur
-            const embed = new EmbedBuilder()
+            // Duyuru Embedi
+            const announcementEmbed = new EmbedBuilder()
                 .setColor(config.colors.info)
-                .setTitle('OXV ROLEPLAY DUYURU SISTEMI')
+                .setTitle('📢 DUYURU')
                 .setDescription(messageContent)
-                .setFooter({ text: `Mesajı atan yetkili: ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
+                .setFooter({
+                    text: `Mesajı atan yetkili: ${interaction.user.tag}`,
+                    iconURL: interaction.user.displayAvatarURL()
+                })
                 .setTimestamp();
 
-            let successCount = 0;
-            let failCount = 0;
+            const successList = [];
+            const failList = [];
 
             // DM Gönderimi
             for (const [id, member] of targetMembers) {
                 try {
-                    await member.send({ embeds: [embed] });
-                    successCount++;
+                    await member.send({
+                        embeds: [announcementEmbed]
+                    });
+                    successList.push(`<@${member.id}> (${member.user.tag})`);
                 } catch (e) {
-                    failCount++;
-                    //console.error(`DM gönderilemedi: ${member.user.tag} - ${e.message}`);
+                    failList.push(`<@${member.id}> (${member.user.tag})`);
                 }
             }
 
+            // Listeleri Parçalara Bölerek Ekle (Embed Field Limiti: 1024 karakter)
+            const formatList = (list) => {
+                if (list.length === 0) return 'Yok';
+                const str = list.join('\n');
+                return str.length > 1000 ? str.substring(0, 997) + '...' : str;
+            };
+
+            const logDataFields = [
+                { name: '👤 Gönderen', value: `<@${interaction.user.id}>`, inline: true },
+                { name: '📊 İstatistik', value: `✅ Başarılı: ${successList.length}\n❌ Başarısız: ${failList.length}`, inline: true },
+                { name: '📝 Mesaj İçeriği', value: messageContent.length > 1000 ? messageContent.substring(0, 997) + '...' : messageContent },
+                { name: '✅ Ulaşan Kişiler', value: formatList(successList) },
+                { name: '❌ Ulaşılamayan Kişiler (DM Kapalı)', value: formatList(failList) }
+            ];
+
+            // 1. Kullanıcıya Public Feedback (Bulunduğu kanala)
+            const feedbackEmbed = new EmbedBuilder()
+                .setColor(config.colors.success)
+                .setTitle('DM Duyuru Raporu')
+                .addFields(logDataFields)
+                .setTimestamp();
+
             await interaction.followUp({
-                content: `Duyuru işlemi tamamlandı.\n✅ Başarılı: ${successCount}\n❌ Başarısız (DM Kapalı): ${failCount}`,
-                ephemeral: true
+                embeds: [feedbackEmbed],
+                ephemeral: false // Herkes görebilsin
+            });
+
+            // 2. Sistem Logu (Logger ile)
+            await Logger.log(interaction.guild, 'announcement', {
+                color: config.colors.success,
+                title: 'DM Duyuru Raporu',
+                fields: logDataFields
             });
 
         } catch (error) {
             console.error(error);
-            await interaction.followUp({ content: 'Bir hata oluştu.', ephemeral: true });
+            if (interaction.replied || interaction.deferred) {
+                await interaction.followUp({
+                    content: 'Bir hata oluştu.',
+                    ephemeral: true
+                });
+            }
         }
     }
 };
