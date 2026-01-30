@@ -68,7 +68,7 @@ process.on('unhandledRejection', (reason, p) => {
 process.on('uncaughtException', (err, origin) => {
     // Network hatalarını (özellikle 522 ve 521) özel olarak ele al
     if (err.message && (err.message.includes('Unexpected server response: 522') || err.message.includes('522') || err.message.includes('Unexpected server response: 521') || err.message.includes('521'))) {
-        console.log(chalk.yellow('⚠️ Bağlantı Hatası (521/522): Discord sunucularına bağlanırken sorun oluştu (Sunucu kapalı veya ulaşılamıyor). Bot çalışmaya devam ediyor...'));
+        console.log(chalk.yellow('⚠️ Geçici Bağlantı Sorunu (521/522): Discord API anlık olarak yanıt vermedi. Bot çalışmaya devam ediyor, bu hatayı güvenle görmezden gelebilirsiniz.'));
         return;
     }
     console.log(chalk.red('Uncaught Exception/Catch:'), err, origin);
