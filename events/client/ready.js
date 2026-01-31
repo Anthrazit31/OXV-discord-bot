@@ -1,4 +1,4 @@
-const { ActivityType, EmbedBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
+const { Events, ActivityType, EmbedBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
 const { joinVoiceChannel } = require('@discordjs/voice');
 const PunishmentTimer = require('../../models/punishment_timer');
 const config = require('../../config');
@@ -10,7 +10,7 @@ let chalk;
 try { chalk = require('chalk'); } catch { chalk = { green: (t) => t, yellow: (t) => t, red: (t) => t }; }
 
 module.exports = {
-    name: 'ready',
+    name: Events.ClientReady, // Updated from 'ready'
     once: true,
     async execute(client) {
         console.log(chalk.green(`LOG: ${client.user.tag} ismiyle giriş yapıldı!`));
@@ -80,8 +80,28 @@ async function connectToVoice(client) {
 async function loadWordLists(client) {
     client.wordLists = { forbidden: [], exceptions: [] };
     const WordList = require('../../models/WordList');
+    const mongoose = require('mongoose');
+
+    // Wait for DB connection
+    if (mongoose.connection.readyState !== 1) {
+        console.log(chalk.yellow('[WORDLIST] Veritabanı bağlantısı bekleniyor...'));
+        await new Promise(resolve => {
+            const check = setInterval(() => {
+                if (mongoose.connection.readyState === 1) {
+                    clearInterval(check);
+                    resolve();
+                }
+            }, 1000);
+            // 30 saniye sonra pes et
+            setTimeout(() => { clearInterval(check); resolve(); }, 30000);
+        });
+    }
 
     try {
+        if (mongoose.connection.readyState !== 1) {
+            console.error(chalk.red('[WORDLIST] Veritabanı bağlanamadı, wordlist yüklenemedi.'));
+            return;
+        }
         const allWords = await WordList.find({});
 
         const forbiddenPath = path.join(__dirname, '../../wordlists/yasakli.txt');
