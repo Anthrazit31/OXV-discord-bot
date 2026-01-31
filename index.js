@@ -73,3 +73,11 @@ process.on('uncaughtException', (err, origin) => {
     }
     console.log(chalk.red('Uncaught Exception/Catch:'), err, origin);
 });
+
+// Warning Handler (Stack Trace için)
+process.on('warning', (warning) => {
+    console.log(chalk.yellow('⚠️ Process Warning:'));
+    console.warn(warning.name);    // Print the warning name
+    console.warn(warning.message); // Print the warning message
+    console.warn(warning.stack);   // Print the stack trace
+});
