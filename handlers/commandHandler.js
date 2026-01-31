@@ -1,5 +1,5 @@
 const fs = require('fs');
-const { REST, Routes } = require('discord.js');
+const { REST, Routes, Events } = require('discord.js');
 let chalk;
 try { chalk = require('chalk'); } catch { chalk = { blue: (t) => t, red: (t) => t }; }
 
@@ -58,7 +58,7 @@ module.exports = (client) => {
         }
     }
 
-    client.on("ready", async () => {
+    client.on(Events.ClientReady, async () => {
         try {
             const rest = new REST({ version: '10' }).setToken(client.config.token);
 
