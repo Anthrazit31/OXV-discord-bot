@@ -8,7 +8,6 @@ module.exports = {
         .setDescription('Sunucunun aktif olduğunu bildirir.'),
     async execute(interaction) {
         const hasPermission =
-            interaction.member.roles.cache.has('457139821561643206') ||
             config.guard.botOwnerIds.includes(interaction.user.id) ||
             (config.guard.whitelist && config.guard.whitelist.full.includes(interaction.user.id)) ||
             (config.guard.masterRole && (Array.isArray(config.guard.masterRole) ? config.guard.masterRole.some(id => interaction.member.roles.cache.has(id)) : interaction.member.roles.cache.has(config.guard.masterRole)));

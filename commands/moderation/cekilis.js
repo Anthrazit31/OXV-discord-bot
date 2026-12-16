@@ -9,7 +9,6 @@ module.exports = {
     async execute(interaction) {
         // Role Check
         const hasPermission =
-            interaction.member.roles.cache.has('1457139821561643206') ||
             config.guard.botOwnerIds.includes(interaction.user.id) ||
             (config.guard.whitelist && config.guard.whitelist.full.includes(interaction.user.id)) ||
             (config.guard.masterRole && (Array.isArray(config.guard.masterRole) ? config.guard.masterRole.some(id => interaction.member.roles.cache.has(id)) : interaction.member.roles.cache.has(config.guard.masterRole)));
@@ -51,14 +50,7 @@ module.exports = {
                             label: "Çekilişi Yeniden Çek",
                             description: "Kazananları yeniden belirler.",
                             value: "yeniden",
-                            emoji: config.emojis.gavel // Using gavel for reroll or just use literal if not in config? config.emojis.gavel is okay, or maybe I should check if I added 'win' emoji.
-                            // I didn't add 'win' emoji to config yet. Let me verify config add.
-                            // I added: confirm, reject, warning, error, info, trash, glass...
-                            // I missed 'win' (<:6467win:1459496105535471617>) and 'ok' (<:4569ok:1459496094416502910>).
-                            // Wait, I mapped 'confirm' to the Gemini image one ? No, wait.
-                            // In config.js I added: confirm: '<:Gemini_Generated_Image_21i44e21i:1459530964874297396>'
-                            // The user's 'ok' emoji is different: <:4569ok:1459496094416502910>
-                            // I should add 'ok' and 'win' to config.js first.
+                            emoji: config.emojis.gavel
                         }
                     ])
             );
