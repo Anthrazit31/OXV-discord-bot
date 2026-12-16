@@ -87,13 +87,11 @@ module.exports = {
 
                 const prevBtn = new ButtonBuilder()
                     .setCustomId('stats_prev')
-                    .setEmoji('1461246440159576280')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === 1);
 
                 const nextBtn = new ButtonBuilder()
                     .setCustomId('stats_next')
-                    .setEmoji('1461246431972298876')
                     .setStyle(ButtonStyle.Secondary)
                     .setDisabled(page === totalPages);
 
